@@ -85,37 +85,45 @@ const SQL_CURATED_RESOURCES = [
 ];
 
 const SEMESTER_ACADEMIC_RESOURCES = {
-  java: [
-    { name: 'Oracle Java Documentation', desc: 'Official JDK references, APIs & language specifications', link: 'https://docs.oracle.com/en/java/', icon: 'description' },
-    { name: 'Baeldung Java Tutorials', desc: 'In-depth Java tutorials from Core to JavaFX & JDBC', link: 'https://www.baeldung.com/', icon: 'menu_book' },
-    { name: 'GeeksforGeeks Java', desc: 'OOP, Collections, Multithreading & JDBC examples', link: 'https://www.geeksforgeeks.org/java/', icon: 'code' },
-    { name: 'OpenJFX Documentation', desc: 'Official JavaFX controls, layout, and event handling', link: 'https://openjfx.io/', icon: 'desktop_windows' }
-  ],
   daa: [
-    { name: 'GeeksforGeeks DAA', desc: 'Divide & Conquer, Greedy, DP, and Backtracking tutorials', link: 'https://www.geeksforgeeks.org/fundamentals-of-algorithms/', icon: 'account_tree' },
-    { name: 'VisuAlgo Algorithm Visualizer', desc: 'Interactive step-by-step visualizations of algorithms', link: 'https://visualgo.net/', icon: 'visibility' },
-    { name: 'CP-Algorithms', desc: 'String algorithms (KMP, Boyer-Moore) & graph algorithms', link: 'https://cp-algorithms.com/', icon: 'code' },
-    { name: 'MIT 6.006 Algorithms', desc: 'Lecture notes on algorithmic thinking and complexity', link: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/', icon: 'school' }
-  ],
-  de: [
-    { name: 'All About Circuits', desc: 'Digital fundamentals, K-maps, logic gates, and Boolean algebra', link: 'https://www.allaboutcircuits.com/textbook/digital/', icon: 'memory' },
-    { name: 'Electronics Tutorials', desc: 'Combinational circuits, flip-flops, registers and counters', link: 'https://www.electronics-tutorials.ws/combination/comb_1.html', icon: 'developer_board' },
-    { name: 'Falstad Circuit Simulator', desc: 'Interactive in-browser logic circuit simulator', link: 'https://www.falstad.com/circuit/', icon: 'smart_toy' }
-  ],
-  cpp: [
-    { name: 'cppreference.com', desc: 'Complete C++ reference covering STL, templates, exceptions', link: 'https://en.cppreference.com/w/', icon: 'description' },
-    { name: 'LearnCpp.com', desc: 'Comprehensive guide to modern C++ and Object-Oriented design', link: 'https://www.learncpp.com/', icon: 'menu_book' },
-    { name: 'GeeksforGeeks C++', desc: 'Inheritance, polymorphism, operator overloading, and file I/O', link: 'https://www.geeksforgeeks.org/c-plus-plus/', icon: 'code' }
+    {
+      name: 'DAA Important Questions Module',
+      desc: 'CSE 204 · Design & Analysis of Algorithms (Google Drive PDF)',
+      link: 'https://drive.google.com/file/d/12hV6mwFCXt0rtZZ5m4ynK2PWFA-qbqcq/view?usp=sharing',
+      icon: 'quiz'
+    }
   ],
   dm: [
-    { name: 'GeeksforGeeks Discrete Math', desc: 'Propositional logic, proofs, sets, relations, and graph theory', link: 'https://www.geeksforgeeks.org/discrete-mathematics-tutorial/', icon: 'calculate' },
-    { name: 'MIT OCW Mathematics for CS', desc: 'Proofs, number theory, counting, and graphs', link: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/', icon: 'school' },
-    { name: 'Brilliant Discrete Mathematics', desc: 'Interactive logic and graph theory problem solving', link: 'https://brilliant.org/courses/discrete-mathematics/', icon: 'psychology' }
+    {
+      name: 'Discrete Mathematics Important Questions Module',
+      desc: 'CSE 203 · Discrete Mathematics (Google Drive PDF)',
+      link: 'https://drive.google.com/file/d/1Wk37yvOjdDz1n43pZA4e3h8yMyAs4Xfs/view?usp=sharing',
+      icon: 'quiz'
+    }
   ],
-  aptitude: [
-    { name: 'IndiaBIX Quantitative Aptitude', desc: 'Practice questions with detailed solutions', link: 'https://www.indiabix.com/aptitude/questions-and-answers/', icon: 'quiz' },
-    { name: 'IndiaBIX Logical Reasoning', desc: 'Seating arrangement, puzzles, syllogisms, and blood relations', link: 'https://www.indiabix.com/logical-reasoning/questions-and-answers/', icon: 'psychology' },
-    { name: 'PrepInsta Placement Prep', desc: 'Geometry, clocks, calendars, and data interpretation', link: 'https://prepinsta.com/', icon: 'lightbulb' }
+  de: [
+    {
+      name: 'Digital Electronics Important Questions Module',
+      desc: 'CSE 207 · Digital Electronics (Google Drive PDF)',
+      link: 'https://drive.google.com/file/d/1YgfgoqCF2SOp6ACtxTefWhsL2t6-yeIp/view?usp=sharing',
+      icon: 'quiz'
+    }
+  ],
+  cpp: [
+    {
+      name: 'OOPs with C++ Important Questions Module',
+      desc: 'CSE 202 · Object-Oriented Programming with C++ (Google Drive PDF)',
+      link: 'https://drive.google.com/file/d/1drBr3fH7HOH0AjTploTBRux4l8oJE4DO/view?usp=sharing',
+      icon: 'quiz'
+    }
+  ],
+  java: [
+    {
+      name: 'Advanced Java (CSE 213) Important Questions Module',
+      desc: 'CSE 213 · Advanced Java Programming (Google Drive PDF)',
+      link: 'https://drive.google.com/file/d/1gcXmySRJ0J6t4xlYeiIorUGSzC2HyMLJ/view?usp=sharing',
+      icon: 'quiz'
+    }
   ]
 };
 
@@ -3035,12 +3043,12 @@ const WorkspaceDetail = () => {
                     <div className="flex items-center gap-1.5">
                       <span className="material-symbols-outlined text-xs text-indigo-400">school</span>
                       <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">
-                        Curated Academic Resources
+                        Important Questions Module
                       </span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] text-zinc-400 font-mono">Exam Guides</span>
+                      <span className="text-[9px] text-zinc-400 font-mono">Suggested</span>
                       <span 
                         className="material-symbols-outlined text-zinc-400 text-sm transition-transform duration-200"
                         style={{ transform: isSuggestedResourcesOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
