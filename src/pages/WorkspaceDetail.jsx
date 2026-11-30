@@ -253,6 +253,10 @@ const detectLangTheme = (ws) => {
 // ─── Resource Service Branding System ───────────────────────────────────────
 const RESOURCE_SERVICES = [
   { match: ['youtube.com', 'youtu.be'],            slug: 'youtube',        color: 'FF0000', label: 'YouTube' },
+  { match: ['chatgpt.com', 'chat.openai.com', 'openai.com'], slug: 'openai', color: '10A37F', label: 'ChatGPT' },
+  { match: ['gemini.google.com', 'bard.google.com', 'aistudio.google.com'], slug: 'googlegemini', color: '8E75B2', label: 'Gemini' },
+  { match: ['claude.ai', 'anthropic.com'],          slug: 'anthropic',      color: 'D97757', label: 'Claude' },
+  { match: ['perplexity.ai'],                       slug: 'perplexity',     color: '20B8CD', label: 'Perplexity' },
   { match: ['github.com'],                          slug: 'github',         color: 'ffffff', label: 'GitHub' },
   { match: ['drive.google.com'],                    slug: 'googledrive',    color: '4285F4', label: 'Google Drive' },
   { match: ['docs.google.com'],                     slug: 'googledocs',     color: '4285F4', label: 'Google Docs' },
@@ -279,6 +283,11 @@ const RESOURCE_SERVICES = [
 
 const CATEGORY_SLUG_MAP = {
   'YouTube':      { slug: 'youtube',      color: 'FF0000' },
+  'ChatGPT':      { slug: 'openai',       color: '10A37F' },
+  'Gemini':       { slug: 'googlegemini', color: '8E75B2' },
+  'Claude':       { slug: 'anthropic',    color: 'D97757' },
+  'Perplexity':   { slug: 'perplexity',   color: '20B8CD' },
+  'AI Chat':      { slug: 'openai',       color: '8B5CF6' },
   'GitHub':       { slug: 'github',       color: 'ffffff' },
   'Google Drive': { slug: 'googledrive',  color: '4285F4' },
   'Documentation':{ slug: 'readthedocs', color: '8CA1AF' },
@@ -3466,9 +3475,20 @@ const WorkspaceDetail = () => {
             <InputField
               id="res-link"
               label="Link URL"
-              placeholder="https://youtube.com/watch?v=..."
+              placeholder="https://youtube.com/... or https://chatgpt.com/..."
               value={resourceLink}
-              onChange={(e) => setResourceLink(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setResourceLink(val);
+                const lower = val.toLowerCase();
+                if (lower.includes('chatgpt.com') || lower.includes('openai.com')) setResourceCategory('ChatGPT');
+                else if (lower.includes('gemini.google.com') || lower.includes('aistudio.google.com')) setResourceCategory('Gemini');
+                else if (lower.includes('claude.ai')) setResourceCategory('Claude');
+                else if (lower.includes('perplexity.ai')) setResourceCategory('Perplexity');
+                else if (lower.includes('youtube.com') || lower.includes('youtu.be')) setResourceCategory('YouTube');
+                else if (lower.includes('github.com')) setResourceCategory('GitHub');
+                else if (lower.includes('drive.google.com')) setResourceCategory('Google Drive');
+              }}
               required
             />
             {/* Live service preview */}
@@ -3507,6 +3527,11 @@ const WorkspaceDetail = () => {
               className="w-full bg-[#111118] border border-white/5 rounded-lg p-3 text-on-surface focus:outline-none focus:border-primary text-xs"
             >
               <option value="YouTube">YouTube Video</option>
+              <option value="ChatGPT">ChatGPT Chat</option>
+              <option value="Gemini">Gemini Chat</option>
+              <option value="Claude">Claude Chat</option>
+              <option value="Perplexity">Perplexity Chat</option>
+              <option value="AI Chat">AI Chat / Reading</option>
               <option value="GitHub">GitHub Repository</option>
               <option value="Google Drive">Google Drive</option>
               <option value="Documentation">Documentation</option>
