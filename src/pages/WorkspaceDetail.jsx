@@ -14,6 +14,7 @@ import ErrorState from '../components/ErrorState';
 import Toast from '../components/Toast';
 import DSAWorkspace from '../components/DSA/DSAWorkspace';
 import {
+  SYLLABUS_SCHEMA_VERSION,
   calculateSemesterMetrics,
   getPdfUnitTodosForSubject,
   calculateUnitTodosMetrics,
@@ -552,21 +553,37 @@ const WorkspaceDetail = () => {
     }
   }, [ws, updateWorkspace]);
 
-  // Remove legacy Lab Experiment topics from cached Digital Electronics (DE) roadmaps
+  // Upgrade cached SEM workspace roadmaps to latest separated topic structure while preserving progress
   useEffect(() => {
     if (!ws) return;
-    const isDeWs = ws.subjectId === 'de' || ws.subjectCode === 'DE';
-    if (!isDeWs || !Array.isArray(ws.roadmaps)) return;
-    const hasLab = ws.roadmaps.some(rm =>
-      (rm.topics || []).some(t => /^Lab Experiment\s*\d+/i.test(t.title || ''))
-    );
-    if (hasLab) {
-      const cleanedRoadmaps = ws.roadmaps.map(rm => ({
-        ...rm,
-        topics: (rm.topics || []).filter(t => !/^Lab Experiment\s*\d+/i.test(t.title || ''))
-      }));
-      updateWorkspace(ws.id, { roadmaps: cleanedRoadmaps });
-    }
+    const isSemWs = ws.workspaceType === 'semester' || ws.category === 'Semester' || Boolean(ws.semester);
+    if (!isSemWs || ws.syllabusSchemaVersion === SYLLABUS_SCHEMA_VERSION) return;
+
+    const semName = ws.semester || 'SEM 3';
+    const subjects = getSemesterSubjects(semName);
+    const subj = subjects.find(s => s.id === ws.subjectId || s.code === ws.subjectCode);
+    if (!subj) return;
+
+    const freshPayload = createSemesterWorkspacePayload(semName, subj);
+    const prevStatusByTitle = {};
+    (ws.roadmaps || []).forEach(rm => {
+      (rm.topics || []).forEach(t => {
+        if (t.title) prevStatusByTitle[t.title] = { status: t.status || 'not_started', done: Boolean(t.done) };
+      });
+    });
+
+    const mergedRoadmaps = freshPayload.roadmaps.map(rm => ({
+      ...rm,
+      topics: rm.topics.map(t => {
+        const prev = prevStatusByTitle[t.title];
+        return prev ? { ...t, status: prev.status, done: prev.done } : t;
+      })
+    }));
+
+    updateWorkspace(ws.id, {
+      roadmaps: mergedRoadmaps,
+      syllabusSchemaVersion: SYLLABUS_SCHEMA_VERSION
+    });
   }, [ws, updateWorkspace]);
 
   const showToast = (message, type = 'success') => {

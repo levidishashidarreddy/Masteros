@@ -4,6 +4,8 @@
  * Source of truth: Official Academic Course Unitization & Syllabus Plans.
  */
 
+export const SYLLABUS_SCHEMA_VERSION = 2;
+
 export const SEMESTER_LIST = [
   { id: 'SEM 1', name: 'Semester 1', short: 'SEM 1' },
   { id: 'SEM 2', name: 'Semester 2', short: 'SEM 2' },
@@ -66,13 +68,14 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 3,
           title: 'Unit III — Search techniques and Randomised algorithms',
           topics: [
-            { id: 'daa-u3-t1', title: 'BFS & DFS, Backtracking' },
-            { id: 'daa-u3-t2', title: "8-Queen's problem" },
-            { id: 'daa-u3-t3', title: "Knight's tour" },
-            { id: 'daa-u3-t4', title: 'Travelling Salesman Problem (TSP)' },
-            { id: 'daa-u3-t5', title: 'Branch-and-bound: 16-puzzle problem' },
-            { id: 'daa-u3-t6', title: 'Travelling Salesperson Subpath (TSSP)' },
-            { id: 'daa-u3-t7', title: 'Randomized algorithms: Playing Cards' }
+            { id: 'daa-u3-t1', title: 'BFS & DFS' },
+            { id: 'daa-u3-t2', title: 'Backtracking' },
+            { id: 'daa-u3-t3', title: "8-Queen's problem" },
+            { id: 'daa-u3-t4', title: "Knight's tour" },
+            { id: 'daa-u3-t5', title: 'Travelling Salesman Problem (TSP)' },
+            { id: 'daa-u3-t6', title: 'Branch-and-bound: 16-puzzle problem' },
+            { id: 'daa-u3-t7', title: 'Travelling Salesperson Subpath (TSSP)' },
+            { id: 'daa-u3-t8', title: 'Randomized algorithms: Playing Cards' }
           ]
         },
         {
@@ -80,10 +83,12 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 4,
           title: 'Unit IV — Pattern matching and Amortized analysis',
           topics: [
-            { id: 'daa-u4-t1', title: 'Pattern matching algorithms: Brute-force, Boyer Moore' },
-            { id: 'daa-u4-t2', title: 'KMP algorithms' },
-            { id: 'daa-u4-t3', title: 'Algorithm analysis: Probabilistic Analysis' },
-            { id: 'daa-u4-t4', title: 'Amortized analysis, Competitive analysis' }
+            { id: 'daa-u4-t1', title: 'Pattern matching: Brute-force' },
+            { id: 'daa-u4-t2', title: 'Pattern matching: Boyer Moore' },
+            { id: 'daa-u4-t3', title: 'Pattern matching: KMP algorithm' },
+            { id: 'daa-u4-t4', title: 'Algorithm analysis: Probabilistic Analysis' },
+            { id: 'daa-u4-t5', title: 'Amortized analysis' },
+            { id: 'daa-u4-t6', title: 'Competitive analysis' }
           ]
         },
         {
@@ -97,7 +102,8 @@ export const SEMESTER_SYLLABUS_DATA = {
             { id: 'daa-u5-t4', title: 'Travelling Salesman Problem (TSP) in NP' },
             { id: 'daa-u5-t5', title: '3-SAT' },
             { id: 'daa-u5-t6', title: 'Approximation Algorithms: Vertex cover' },
-            { id: 'daa-u5-t7', title: 'Approximation Algorithms: TSP and Set cover' }
+            { id: 'daa-u5-t7', title: 'Approximation Algorithms: TSP' },
+            { id: 'daa-u5-t8', title: 'Approximation Algorithms: Set cover' }
           ]
         }
       ]
@@ -121,10 +127,13 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 1,
           title: 'Unit 1 — Digital Fundamentals',
           topics: [
-            { id: 'de-u1-t1', title: 'Number Systems and conversions, logic gates, introduction to Boolean algebra, minterms and maxterms, sum of products and product of sums' },
-            { id: 'de-u1-t2', title: '4 and 5 variable K-maps' },
-            { id: 'de-u1-t3', title: "1's and 2's complements" },
-            { id: 'de-u1-t4', title: 'Codes – Binary, BCD, Excess 3, Gray, Alphanumeric codes' }
+            { id: 'de-u1-t1', title: 'Number Systems and conversions' },
+            { id: 'de-u1-t2', title: 'Logic gates' },
+            { id: 'de-u1-t3', title: 'Introduction to Boolean algebra' },
+            { id: 'de-u1-t4', title: 'Minterms and maxterms, sum of products (SOP) and product of sums (POS)' },
+            { id: 'de-u1-t5', title: '4 and 5 variable K-maps' },
+            { id: 'de-u1-t6', title: "1's and 2's complements" },
+            { id: 'de-u1-t7', title: 'Codes – Binary, BCD, Excess 3, Gray, Alphanumeric codes' }
           ]
         },
         {
@@ -132,11 +141,15 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 2,
           title: 'Unit 2 — Combinational Circuit Design',
           topics: [
-            { id: 'de-u2-t1', title: 'Half and Full Adder, Binary Parallel Adder, 4-bit Adder and Subtractor, Adder Subtractor composite unit' },
-            { id: 'de-u2-t2', title: 'Carry look ahead adder, BCD Adder' },
-            { id: 'de-u2-t3', title: 'Multiplexer, Demultiplexer' },
-            { id: 'de-u2-t4', title: 'Magnitude Comparator (1-bit, 2-bit, 4-bit)' },
-            { id: 'de-u2-t5', title: 'Decoder, Encoder, Priority Encoder' }
+            { id: 'de-u2-t1', title: 'Half and Full Adder' },
+            { id: 'de-u2-t2', title: 'Binary Parallel Adder' },
+            { id: 'de-u2-t3', title: '4-bit Adder and Subtractor, Adder Subtractor composite unit' },
+            { id: 'de-u2-t4', title: 'Carry look ahead adder' },
+            { id: 'de-u2-t5', title: 'BCD Adder' },
+            { id: 'de-u2-t6', title: 'Multiplexer, Demultiplexer' },
+            { id: 'de-u2-t7', title: 'Magnitude Comparator (1-bit, 2-bit, 4-bit)' },
+            { id: 'de-u2-t8', title: 'Decoder' },
+            { id: 'de-u2-t9', title: 'Encoder, Priority Encoder' }
           ]
         },
         {
@@ -166,10 +179,11 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 5,
           title: 'Unit 5 — Memory Devices',
           topics: [
-            { id: 'de-u5-t1', title: 'Classification of memories – ROM – ROM organization – PROM – EPROM – EEPROM – EAPROM' },
-            { id: 'de-u5-t2', title: 'RAM – RAM organization – Write operation – Read operation' },
-            { id: 'de-u5-t3', title: 'Programmable Logic Devices – Programmable Logic Array (PLA) – Programmable Array Logic (PAL), Field Programmable Gate Arrays (FPGA)' },
-            { id: 'de-u5-t4', title: 'Implementation of combinational logic circuits using ROM, PLA, PAL.' }
+            { id: 'de-u5-t1', title: 'Classification of memories – ROM, ROM organization (PROM, EPROM, EEPROM, EAPROM)' },
+            { id: 'de-u5-t2', title: 'RAM – RAM organization, Write operation & Read operation' },
+            { id: 'de-u5-t3', title: 'Programmable Logic Devices: PLA & PAL' },
+            { id: 'de-u5-t4', title: 'Field Programmable Gate Arrays (FPGA)' },
+            { id: 'de-u5-t5', title: 'Implementation of combinational logic circuits using ROM, PLA, PAL' }
           ]
         }
       ]
@@ -193,14 +207,15 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 1,
           title: 'Unit 1 — INTRODUCTION',
           topics: [
-            { id: 'cpp-u1-t1', title: 'Understanding the Object-Oriented World View, A way of viewing world – Agents and Communities, messages and methods, Responsibilities, Classes, Objects, and Methods.' },
+            { id: 'cpp-u1-t1', title: 'Object-Oriented World View: Agents, Communities, Messages, Classes & Objects' },
             { id: 'cpp-u1-t2', title: 'OOP principles' },
-            { id: 'cpp-u1-t3', title: 'An overview of C++, basic program construction - data types, variables, constants - type conversion, operators.' },
+            { id: 'cpp-u1-t3', title: 'C++ Basics: data types, variables, constants, type conversion, operators' },
             { id: 'cpp-u1-t4', title: 'Decision making and looping constructs' },
-            { id: 'cpp-u1-t5', title: 'Arrays, strings and pointers' },
-            { id: 'cpp-u1-t6', title: 'Functions, passing arguments, Returning values, Reference Arguments' },
-            { id: 'cpp-u1-t7', title: 'Storage Classes' },
-            { id: 'cpp-u1-t8', title: 'Dynamic memory management in C++' }
+            { id: 'cpp-u1-t5', title: 'Arrays and strings' },
+            { id: 'cpp-u1-t6', title: 'Pointers' },
+            { id: 'cpp-u1-t7', title: 'Functions, passing arguments, returning values, Reference Arguments' },
+            { id: 'cpp-u1-t8', title: 'Storage Classes' },
+            { id: 'cpp-u1-t9', title: 'Dynamic memory management in C++' }
           ]
         },
         {
@@ -280,12 +295,13 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 1,
           title: 'Unit I — The Foundations: Logic and Proofs',
           topics: [
-            { id: 'dm-u1-t1', title: 'Propositional Logic, Applications of Propositional Logic' },
+            { id: 'dm-u1-t1', title: 'Propositional Logic & Applications' },
             { id: 'dm-u1-t2', title: 'Propositional Equivalences' },
             { id: 'dm-u1-t3', title: 'Predicates and Quantifiers' },
-            { id: 'dm-u1-t4', title: 'Nested Quantifiers, Rules of Inference' },
-            { id: 'dm-u1-t5', title: 'Introduction to Proofs' },
-            { id: 'dm-u1-t6', title: 'Methods and Strategy' }
+            { id: 'dm-u1-t4', title: 'Nested Quantifiers' },
+            { id: 'dm-u1-t5', title: 'Rules of Inference' },
+            { id: 'dm-u1-t6', title: 'Introduction to Proofs' },
+            { id: 'dm-u1-t7', title: 'Proof Methods and Strategy' }
           ]
         },
         {
@@ -316,11 +332,12 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 4,
           title: 'Unit IV — Counting principles',
           topics: [
-            { id: 'dm-u4-t1', title: 'The Basics of Counting, The Pigeonhole Principle, Permutations and Combinations' },
-            { id: 'dm-u4-t2', title: 'Binomial Coefficients and Identities' },
-            { id: 'dm-u4-t3', title: 'Applications of Recurrence Relations' },
-            { id: 'dm-u4-t4', title: 'Solving Linear Recurrence Relations' },
-            { id: 'dm-u4-t5', title: 'Recurrence Relations' }
+            { id: 'dm-u4-t1', title: 'The Basics of Counting' },
+            { id: 'dm-u4-t2', title: 'The Pigeonhole Principle' },
+            { id: 'dm-u4-t3', title: 'Permutations and Combinations' },
+            { id: 'dm-u4-t4', title: 'Binomial Coefficients and Identities' },
+            { id: 'dm-u4-t5', title: 'Recurrence Relations & Applications' },
+            { id: 'dm-u4-t6', title: 'Solving Linear Recurrence Relations' }
           ]
         },
         {
@@ -356,8 +373,13 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 1,
           title: 'UNIT I: Overview of Java and Inheritance',
           topics: [
-            { id: 'java-u1-t1', title: 'An Overview of Java - Data types, Variables and Arrays, operators, expressions, Control statements, Classes, Objects, Constructor, Methods, this reference, static keyword, and final keyword' },
-            { id: 'java-u1-t2', title: 'Inheritance - Concept, Member access, Abstract Class, Interface Creating Multilevel hierarchy- super uses, using final with inheritance, Packages-access specifier' }
+            { id: 'java-u1-t1', title: 'Java Overview: Data types, Variables, Arrays, Operators & Control statements' },
+            { id: 'java-u1-t2', title: 'Classes, Objects, Constructors & Methods' },
+            { id: 'java-u1-t3', title: 'this reference, static keyword, and final keyword' },
+            { id: 'java-u1-t4', title: 'Inheritance: Concept, Member access & Multilevel hierarchy (super, final)' },
+            { id: 'java-u1-t5', title: 'Abstract Class' },
+            { id: 'java-u1-t6', title: 'Interface' },
+            { id: 'java-u1-t7', title: 'Packages & Access specifiers' }
           ]
         },
         {
@@ -365,9 +387,11 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 2,
           title: 'UNIT II: Polymorphism and Exception handling',
           topics: [
-            { id: 'java-u2-t1', title: 'Polymorphism - Compile time Polymorphism, Method overloading, Constructor overloading, Runtime polymorphism, Method overriding, Dynamic method dispatch' },
-            { id: 'java-u2-t2', title: 'Exception Handling - Fundamentals of exception handling, Uncaught exceptions, using try and catch, multiple catch blocks.' },
-            { id: 'java-u2-t3', title: 'Exception types - Introduction to Object class, Exception class hierarchy, Built-in exceptions, User defined exceptions, Nested try statements, Throw, Throws, and Finally' }
+            { id: 'java-u2-t1', title: 'Compile-time Polymorphism: Method & Constructor overloading' },
+            { id: 'java-u2-t2', title: 'Runtime Polymorphism: Method overriding & Dynamic method dispatch' },
+            { id: 'java-u2-t3', title: 'Exception Handling: Fundamentals, Uncaught exceptions, try & multiple catch' },
+            { id: 'java-u2-t4', title: 'Exception Hierarchy: Object class, Built-in & User-defined exceptions' },
+            { id: 'java-u2-t5', title: 'Nested try, throw, throws, and finally' }
           ]
         },
         {
@@ -375,9 +399,11 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 3,
           title: 'UNIT III: Multithreading and Event Handling',
           topics: [
-            { id: 'java-u3-t1', title: 'Multithreading- Java thread model, Thread life cycle, Creating threads – Thread class, Runnable interface, Thread priorities, Synchronizing threads, Inter-thread communication.' },
-            { id: 'java-u3-t2', title: 'Input/Output - Stream classes, Byte Streams, InputStream, OutputStream, FileInputStream' },
-            { id: 'java-u3-t3', title: 'Event Handling - Delegation Event Model, Event classes, KeyEvent class, Event Listener Interfaces Using Delegation Event model using AWT, Adapter Classes.' }
+            { id: 'java-u3-t1', title: 'Multithreading: Thread model, Thread life cycle, Thread class & Runnable' },
+            { id: 'java-u3-t2', title: 'Thread priorities, Synchronization & Inter-thread communication' },
+            { id: 'java-u3-t3', title: 'Input/Output: Stream classes, Byte Streams (InputStream, OutputStream, FileInputStream)' },
+            { id: 'java-u3-t4', title: 'Event Handling: Delegation Event Model, Event classes & KeyEvent' },
+            { id: 'java-u3-t5', title: 'Event Listener Interfaces (AWT) & Adapter Classes' }
           ]
         },
         {
@@ -385,9 +411,11 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 4,
           title: 'UNIT IV: JDBC and Collections',
           topics: [
-            { id: 'java-u4-t1', title: 'JDBC connectivity - Working with SQLite Database, Creation of the Database.' },
-            { id: 'java-u4-t2', title: 'Connecting to Database, Creation of Tables, Performing various operations (Create, Update, Delete and Retrieve) on tables.' },
-            { id: 'java-u4-t3', title: 'Collections Overview, Collection Interfaces - List, Set, Map, Collection Classes - ArrayList, Linked List, Vector, Set - HashSet, TreeSet, Map - HashTable, HashMap, Accessing a collection via an Iterator' }
+            { id: 'java-u4-t1', title: 'JDBC connectivity with SQLite: Database & Table creation' },
+            { id: 'java-u4-t2', title: 'JDBC CRUD Operations (Create, Update, Delete, Retrieve)' },
+            { id: 'java-u4-t3', title: 'Collections Overview & Interfaces (List, Set, Map)' },
+            { id: 'java-u4-t4', title: 'List Classes: ArrayList, LinkedList, Vector' },
+            { id: 'java-u4-t5', title: 'Set & Map Classes: HashSet, TreeSet, HashTable, HashMap & Iterator' }
           ]
         },
         {
@@ -395,10 +423,11 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 5,
           title: 'UNIT V: Generic Classes and Advanced GUI Programming with JavaFX',
           topics: [
-            { id: 'java-u5-t1', title: 'Introduction to Generic Class, Generic Class with Two types of parameter, General Form of a Generic Class, Using Wildcard Arguments, Creating Generic Method, Generic Interface, Generic Class Hierarchies.' },
-            { id: 'java-u5-t2', title: 'JavaFx Basic Concept – A Java FXApplication Skeleton – Simple java FXControl' },
-            { id: 'java-u5-t3', title: 'Exploring JavaFX Controls – RadioButton, ListView – Combobox – TextField, TreeView – Effects and Transforms' },
-            { id: 'java-u5-t4', title: 'Introduction to JavaFX Menus – An Overview of MenuBar, Menu and MenuItem – Add Image to MenuItem, Creating Menu and Toolbar' }
+            { id: 'java-u5-t1', title: 'Generic Classes & Two-Parameter Generics' },
+            { id: 'java-u5-t2', title: 'Wildcard Arguments, Generic Methods, Interfaces & Hierarchies' },
+            { id: 'java-u5-t3', title: 'JavaFX Basic Concept: Application Skeleton & Simple Control' },
+            { id: 'java-u5-t4', title: 'JavaFX Controls: RadioButton, ListView, ComboBox, TextField, TreeView' },
+            { id: 'java-u5-t5', title: 'JavaFX Effects, Transforms, MenuBar, Menu, MenuItem & Toolbar' }
           ]
         }
       ]
@@ -549,6 +578,7 @@ Subject Code: ${subject.code}
     colorTheme: subject.colorTheme || 'primary',
     roadmaps,
     unitTodos,
+    syllabusSchemaVersion: SYLLABUS_SCHEMA_VERSION,
     notes: initialNotes,
     resources: [],
     projects: [],
