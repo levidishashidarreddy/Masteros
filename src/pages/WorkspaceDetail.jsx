@@ -939,9 +939,11 @@ const WorkspaceDetail = () => {
   const unitTodosMetrics = calculateUnitTodosMetrics(unitTodos);
 
   const persistUnitTodos = (nextUnitTodos) => {
+    const nextMetrics = calculateUnitTodosMetrics(nextUnitTodos);
     updateWorkspace(ws.id, {
       unitTodos: nextUnitTodos,
-      unitTodosInitialized: true
+      unitTodosInitialized: true,
+      progress: nextMetrics.overallPercentage
     });
   };
 

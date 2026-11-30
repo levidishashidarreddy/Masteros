@@ -2858,7 +2858,7 @@ export const TaskProvider = ({ children }) => {
 
     if (!isGuestMode) {
       try {
-        await updateDoc(doc(db, 'semWorkspaces', semWsId), fieldsToSave);
+        await setDoc(doc(db, 'semWorkspaces', semWsId), fieldsToSave, { merge: true });
       } catch (err) {
         console.error("Error updating semWorkspace:", err);
       }

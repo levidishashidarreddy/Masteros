@@ -9,6 +9,7 @@ import {
   getSemesterSubjects,
   createSemesterWorkspacePayload,
   calculateUnitTodosMetrics,
+  calculateSemesterMetrics,
   getPdfUnitTodosForSubject
 } from '../data/semesterSyllabusData';
 
@@ -63,8 +64,11 @@ const SemWorkspace = () => {
         ? savedWs.unitTodos
         : getPdfUnitTodosForSubject(subj.id, subj.code, subj.title);
 
-      const metrics = unitTodos.length > 0
+      const todoMetrics = unitTodos.length > 0
         ? calculateUnitTodosMetrics(unitTodos)
+        : null;
+      const roadmapMetrics = savedWs?.roadmaps && savedWs.roadmaps.length > 0
+        ? calculateSemesterMetrics(savedWs.roadmaps)
         : {
             totalTopics: (subj.units || []).reduce((acc, u) => acc + (u.topics?.length || 0), 0),
             completedTopics: 0,
@@ -72,6 +76,26 @@ const SemWorkspace = () => {
             overallPercentage: savedWs?.progress || 0,
             unitMetrics: []
           };
+
+      let metrics;
+      if (todoMetrics && roadmapMetrics) {
+        if (todoMetrics.completedTopics > 0 && roadmapMetrics.completedTopics > 0) {
+          const total = todoMetrics.totalTopics + roadmapMetrics.totalTopics;
+          const completed = todoMetrics.completedTopics + roadmapMetrics.completedTopics;
+          metrics = {
+            totalTopics: total,
+            completedTopics: completed,
+            remainingTopics: Math.max(0, total - completed),
+            overallPercentage: total > 0 ? Math.round((completed / total) * 100) : 0
+          };
+        } else if (roadmapMetrics.completedTopics > 0) {
+          metrics = roadmapMetrics;
+        } else {
+          metrics = todoMetrics;
+        }
+      } else {
+        metrics = todoMetrics || roadmapMetrics;
+      }
 
       const unitCount = unitTodos.length > 0 ? unitTodos.length : (subj.units?.length || 0);
       const resourceCount = savedWs?.resources?.length || 0;
