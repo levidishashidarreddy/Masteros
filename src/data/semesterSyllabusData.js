@@ -499,8 +499,11 @@ export const getSemesterSubjects = (semesterId) => {
  * Convert an academic subject syllabus into a MASTEROS workspace structure.
  * Roadmaps are represented as Units -> Topics -> Subtopics for full compatibility.
  */
-export const createSemesterWorkspacePayload = (semesterId, subject) => {
-  const wsId = `ws-sem-${semesterId.toLowerCase().replace(/\s+/g, '')}-${subject.id}-${Date.now()}`;
+export const createSemesterWorkspacePayload = (arg1, arg2) => {
+  const isSwapped = typeof arg1 === 'object' && arg1 !== null && typeof arg2 === 'string';
+  const semesterId = isSwapped ? arg2 : (typeof arg1 === 'string' ? arg1 : (arg1?.semester || 'SEM 3'));
+  const subject = isSwapped ? arg1 : arg2;
+  const wsId = `ws-sem-${String(semesterId).toLowerCase().replace(/\s+/g, '')}-${subject.id}-${Date.now()}`;
   
   // Format roadmaps where each unit acts as an academic roadmap track
   const roadmaps = (subject.units || []).map((unit) => ({

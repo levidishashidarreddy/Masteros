@@ -335,7 +335,7 @@ const WorkspaceDetail = () => {
     const subjects = getSemesterSubjects(decodedSem);
     const subj = subjects.find(s => s.id === subjectId);
     if (subj) {
-      initSemSubjectWorkspace(createSemesterWorkspacePayload(subj, decodedSem));
+      initSemSubjectWorkspace(createSemesterWorkspacePayload(decodedSem, subj));
     }
   }, [isSemRoute, currentUser, ws, decodedSem, subjectId, initSemSubjectWorkspace]);
 

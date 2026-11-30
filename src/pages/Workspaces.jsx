@@ -1042,7 +1042,7 @@ const Workspaces = () => {
 
       for (let i = 0; i < subjectsToCreate.length; i++) {
         const sub = subjectsToCreate[i];
-        const payload = createSemesterWorkspacePayload(sub, selectedSemester);
+        const payload = createSemesterWorkspacePayload(selectedSemester, sub);
         await initSemSubjectWorkspace(payload);
       }
 

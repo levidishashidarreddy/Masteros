@@ -48,7 +48,7 @@ const SemWorkspace = () => {
       );
       if (!alreadyExists && !seededRef.current[key]) {
         seededRef.current[key] = true;
-        const payload = createSemesterWorkspacePayload(subj, selectedSem);
+        const payload = createSemesterWorkspacePayload(selectedSem, subj);
         initSemSubjectWorkspace(payload);
       }
     });
@@ -105,7 +105,7 @@ const SemWorkspace = () => {
 
   const handleOpenSubject = async (subj, savedWs) => {
     if (!savedWs) {
-      const payload = createSemesterWorkspacePayload(subj, selectedSem);
+      const payload = createSemesterWorkspacePayload(selectedSem, subj);
       await initSemSubjectWorkspace(payload);
     }
     navigate(`/sem/${encodeURIComponent(selectedSem)}/${subj.id}`);
