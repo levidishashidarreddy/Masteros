@@ -13,6 +13,13 @@ import ErrorState from '../components/ErrorState';
 
 import Toast from '../components/Toast';
 import DSAWorkspace from '../components/DSA/DSAWorkspace';
+import {
+  calculateSemesterMetrics,
+  getPdfUnitTodosForSubject,
+  calculateUnitTodosMetrics,
+  getSemesterSubjects,
+  createSemesterWorkspacePayload
+} from '../data/semesterSyllabusData';
 
 import { AvatarImg, getAvatar } from '../components/Avatar';
 
@@ -33,6 +40,10 @@ const LANG_THEMES = {
   css:          { gradientFrom: '#00031A', accent: '#264DE4', iconSlug: 'css3',        iconColor: '264DE4', label: 'CSS3 DEVELOPMENT' },
   sql:          { gradientFrom: '#00101A', accent: '#00758F', iconSlug: 'mysql',       iconColor: '00758F', label: 'SQL / DATABASE' },
   mongodb:      { gradientFrom: '#051508', accent: '#47A248', iconSlug: 'mongodb',     iconColor: '47A248', label: 'MONGODB DATABASE' },
+  de:           { gradientFrom: '#0A1828', accent: '#00F0FF', iconSlug: 'arduino',     iconColor: '00F0FF', label: 'DIGITAL ELECTRONICS' },
+  dm:           { gradientFrom: '#1A0E2A', accent: '#C084FC', iconSlug: 'wolfram',     iconColor: 'C084FC', label: 'DISCRETE MATHEMATICS' },
+  aptitude:     { gradientFrom: '#0A1E24', accent: '#34D399', iconSlug: 'graphql',     iconColor: '34D399', label: 'APTITUDE & REASONING' },
+  semester:     { gradientFrom: '#150A2A', accent: '#818CF8', iconSlug: 'gitbook',     iconColor: '818CF8', label: 'ACADEMIC SYLLABUS' },
   aws:          { gradientFrom: '#100900', accent: '#FF9900', iconSlug: 'amazonaws',   iconColor: 'FF9900', label: 'AWS CLOUD' },
   docker:       { gradientFrom: '#000D1E', accent: '#2496ED', iconSlug: 'docker',      iconColor: '2496ED', label: 'DOCKER / CONTAINERS' },
   kubernetes:   { gradientFrom: '#04102A', accent: '#326CE5', iconSlug: 'kubernetes',  iconColor: '326CE5', label: 'KUBERNETES' },
@@ -72,6 +83,41 @@ const SQL_CURATED_RESOURCES = [
   { name: 'Data Analysts WhatsApp Channel', desc: 'SQL, Tableau & Python updates', link: 'https://whatsapp.com/channel/0029VaGgzAk72WTmQFERKh02', icon: 'chat' },
   { name: 'CodeWithHarry SQL Complete Course', desc: 'Full YouTube video tutorial', link: 'https://www.youtube.com/results?search_query=codewithharry+sql', icon: 'play_circle' }
 ];
+
+const SEMESTER_ACADEMIC_RESOURCES = {
+  java: [
+    { name: 'Oracle Java Documentation', desc: 'Official JDK references, APIs & language specifications', link: 'https://docs.oracle.com/en/java/', icon: 'description' },
+    { name: 'Baeldung Java Tutorials', desc: 'In-depth Java tutorials from Core to JavaFX & JDBC', link: 'https://www.baeldung.com/', icon: 'menu_book' },
+    { name: 'GeeksforGeeks Java', desc: 'OOP, Collections, Multithreading & JDBC examples', link: 'https://www.geeksforgeeks.org/java/', icon: 'code' },
+    { name: 'OpenJFX Documentation', desc: 'Official JavaFX controls, layout, and event handling', link: 'https://openjfx.io/', icon: 'desktop_windows' }
+  ],
+  daa: [
+    { name: 'GeeksforGeeks DAA', desc: 'Divide & Conquer, Greedy, DP, and Backtracking tutorials', link: 'https://www.geeksforgeeks.org/fundamentals-of-algorithms/', icon: 'account_tree' },
+    { name: 'VisuAlgo Algorithm Visualizer', desc: 'Interactive step-by-step visualizations of algorithms', link: 'https://visualgo.net/', icon: 'visibility' },
+    { name: 'CP-Algorithms', desc: 'String algorithms (KMP, Boyer-Moore) & graph algorithms', link: 'https://cp-algorithms.com/', icon: 'code' },
+    { name: 'MIT 6.006 Algorithms', desc: 'Lecture notes on algorithmic thinking and complexity', link: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/', icon: 'school' }
+  ],
+  de: [
+    { name: 'All About Circuits', desc: 'Digital fundamentals, K-maps, logic gates, and Boolean algebra', link: 'https://www.allaboutcircuits.com/textbook/digital/', icon: 'memory' },
+    { name: 'Electronics Tutorials', desc: 'Combinational circuits, flip-flops, registers and counters', link: 'https://www.electronics-tutorials.ws/combination/comb_1.html', icon: 'developer_board' },
+    { name: 'Falstad Circuit Simulator', desc: 'Interactive in-browser logic circuit simulator', link: 'https://www.falstad.com/circuit/', icon: 'smart_toy' }
+  ],
+  cpp: [
+    { name: 'cppreference.com', desc: 'Complete C++ reference covering STL, templates, exceptions', link: 'https://en.cppreference.com/w/', icon: 'description' },
+    { name: 'LearnCpp.com', desc: 'Comprehensive guide to modern C++ and Object-Oriented design', link: 'https://www.learncpp.com/', icon: 'menu_book' },
+    { name: 'GeeksforGeeks C++', desc: 'Inheritance, polymorphism, operator overloading, and file I/O', link: 'https://www.geeksforgeeks.org/c-plus-plus/', icon: 'code' }
+  ],
+  dm: [
+    { name: 'GeeksforGeeks Discrete Math', desc: 'Propositional logic, proofs, sets, relations, and graph theory', link: 'https://www.geeksforgeeks.org/discrete-mathematics-tutorial/', icon: 'calculate' },
+    { name: 'MIT OCW Mathematics for CS', desc: 'Proofs, number theory, counting, and graphs', link: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/', icon: 'school' },
+    { name: 'Brilliant Discrete Mathematics', desc: 'Interactive logic and graph theory problem solving', link: 'https://brilliant.org/courses/discrete-mathematics/', icon: 'psychology' }
+  ],
+  aptitude: [
+    { name: 'IndiaBIX Quantitative Aptitude', desc: 'Practice questions with detailed solutions', link: 'https://www.indiabix.com/aptitude/questions-and-answers/', icon: 'quiz' },
+    { name: 'IndiaBIX Logical Reasoning', desc: 'Seating arrangement, puzzles, syllogisms, and blood relations', link: 'https://www.indiabix.com/logical-reasoning/questions-and-answers/', icon: 'psychology' },
+    { name: 'PrepInsta Placement Prep', desc: 'Geometry, clocks, calendars, and data interpretation', link: 'https://prepinsta.com/', icon: 'lightbulb' }
+  ]
+};
 
 const detectLangTheme = (ws) => {
   if (!ws) return LANG_THEMES.default;
@@ -187,6 +233,11 @@ const detectLangTheme = (ws) => {
   if (tagStr.includes('css')) return LANG_THEMES.css;
   if (tagStr.includes('git')) return LANG_THEMES.git;
   if (tagStr.includes('java') && !tagStr.includes('javascript')) return LANG_THEMES.java;
+  if (tagStr.includes('de') || tagStr.includes('digital electronics') || tagStr.includes('circuit')) return LANG_THEMES.de;
+  if (tagStr.includes('dm') || tagStr.includes('discrete')) return LANG_THEMES.dm;
+  if (tagStr.includes('aptitude') || tagStr.includes('reasoning')) return LANG_THEMES.aptitude;
+  if (tagStr.includes('algorithms') || tagStr.includes('daa')) return LANG_THEMES.dsa;
+  if (ws.category === 'Semester' || ws.workspaceType === 'semester') return LANG_THEMES.semester;
   return LANG_THEMES.default;
 };
 
@@ -236,17 +287,24 @@ const getResourceMeta = (link, category) => {
 };
 
 const WorkspaceDetail = () => {
-  const { id } = useParams();
+  const { id: routeId, semesterId, subjectId } = useParams();
+  const isSemRoute = Boolean(semesterId && subjectId);
+  const decodedSem = semesterId ? decodeURIComponent(semesterId) : '';
   const navigate = useNavigate();
   
   const { 
     workspaces, 
     collaboratedWorkspaces,
+    semWorkspaces,
+    initSemSubjectWorkspace,
+    updateSemWorkspace,
+    updateSemTopicStatus,
     currentUser,
-    updateWorkspace, 
+    updateWorkspace: ctxUpdateWorkspace, 
     touchWorkspace,
     deleteWorkspace,
     toggleSubtopic,
+    updateTopicStatus: ctxUpdateTopicStatus,
     tasks, 
     addTask, 
     editTask, 
@@ -263,7 +321,23 @@ const WorkspaceDetail = () => {
     loading: contextLoading
   } = useContext(TaskContext);
 
-  const ws = (workspaces || []).find(w => w.id === id) || (collaboratedWorkspaces || []).find(w => w.id === id);
+  const updateWorkspace = isSemRoute ? updateSemWorkspace : ctxUpdateWorkspace;
+  const updateTopicStatus = isSemRoute ? updateSemTopicStatus : ctxUpdateTopicStatus;
+
+  const ws = isSemRoute
+    ? (semWorkspaces || []).find(w => w.semester === decodedSem && w.subjectId === subjectId)
+    : ((workspaces || []).find(w => w.id === routeId) || (collaboratedWorkspaces || []).find(w => w.id === routeId));
+
+  const id = ws ? ws.id : (routeId || `${decodedSem}_${subjectId}`);
+
+  useEffect(() => {
+    if (!isSemRoute || !currentUser || ws) return;
+    const subjects = getSemesterSubjects(decodedSem);
+    const subj = subjects.find(s => s.id === subjectId);
+    if (subj) {
+      initSemSubjectWorkspace(createSemesterWorkspacePayload(subj, decodedSem));
+    }
+  }, [isSemRoute, currentUser, ws, decodedSem, subjectId, initSemSubjectWorkspace]);
 
   // Pomodoro Study Timer states
   const [timerMinutes, setTimerMinutes] = useState(25);
@@ -434,6 +508,42 @@ const WorkspaceDetail = () => {
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const [isSuggestedResourcesOpen, setIsSuggestedResourcesOpen] = useState(false);
 
+  // Semester Academic Workspace States
+  const [revisionFilter, setRevisionFilter] = useState('all'); // 'all' | 'completed' | 'in_progress' | 'remaining'
+  const [collapsedUnits, setCollapsedUnits] = useState({});
+  const [activeTopicStatusMenu, setActiveTopicStatusMenu] = useState(null); // topic.id
+
+  // PDF Unit-wise Todos States
+  const seededUnitTodosRef = useRef({});
+  const [collapsedTodoUnits, setCollapsedTodoUnits] = useState({});
+  const [todoPriorityFilter, setTodoPriorityFilter] = useState('all'); // 'all' | 'MUST' | 'HIGH' | 'REVISE' | 'pending' | 'completed'
+  const [editingTodoKey, setEditingTodoKey] = useState(null); // `${unitId}::${topicId}`
+  const [editingTodoText, setEditingTodoText] = useState('');
+  const [openNoteTopicId, setOpenNoteTopicId] = useState(null);
+  const [topicNoteDraft, setTopicNoteDraft] = useState('');
+  const [addingTopicUnitId, setAddingTopicUnitId] = useState(null);
+  const [newUnitTopicText, setNewUnitTopicText] = useState('');
+  const [addingTodoSubtopicKey, setAddingTodoSubtopicKey] = useState(null); // `${unitId}::${topicId}`
+  const [newTodoSubtopicText, setNewTodoSubtopicText] = useState('');
+
+  // Auto-seed PDF-extracted unit-wise Todos once for SEM 3 workspaces without overwriting user data
+  useEffect(() => {
+    if (!ws) return;
+    const isSemWs = ws.workspaceType === 'semester' || ws.category === 'Semester' || Boolean(ws.semester);
+    if (!isSemWs) return;
+    const hasExisting = Array.isArray(ws.unitTodos) && ws.unitTodos.length > 0;
+    if (hasExisting || ws.unitTodosInitialized || seededUnitTodosRef.current[ws.id]) return;
+
+    const extracted = getPdfUnitTodosForSubject(ws.subjectId, ws.subjectCode, ws.title);
+    if (extracted.length > 0) {
+      seededUnitTodosRef.current[ws.id] = true;
+      updateWorkspace(ws.id, {
+        unitTodos: extracted,
+        unitTodosInitialized: true
+      });
+    }
+  }, [ws, updateWorkspace]);
+
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
   };
@@ -460,18 +570,66 @@ const WorkspaceDetail = () => {
     ws.title.toLowerCase().includes('fitness') || 
     ws.title.toLowerCase().includes('gym');
 
-  // Check if DSA category or title
+  // Check if Semester Academic Workspace
+  const isSemesterWorkspace = 
+    ws.workspaceType === 'semester' || 
+    ws.category === 'Semester' || 
+    Boolean(ws.semester);
+
+  // Check if DSA category or title (guarded so semester workspaces use their own syllabus)
   const isDSAWorkspace = 
-    ws.category === 'DSA' || 
-    ws.technology === 'DSA' || 
-    ws.id === 'dsa' || 
-    (ws.title && ws.title.toLowerCase().includes('dsa')) || 
-    (ws.title && ws.title.toLowerCase().includes('data structures'));
+    !isSemesterWorkspace && (
+      ws.category === 'DSA' || 
+      ws.technology === 'DSA' || 
+      ws.id === 'dsa' || 
+      (ws.title && ws.title.toLowerCase().includes('dsa') && !ws.title.toLowerCase().includes('sem')) || 
+      (ws.title && ws.title.toLowerCase().includes('data structures') && !ws.title.toLowerCase().includes('sem'))
+    );
 
   const isWorkspaceOwner = !ws.ownerId || ws.ownerId === currentUser?.uid;
+
+  const academicResourceKey = useMemo(() => {
+    if (!isSemesterWorkspace) return null;
+    const lower = `${ws.technology || ''} ${ws.title || ''} ${ws.subjectCode || ''}`.toLowerCase();
+    if (lower.includes('java')) return 'java';
+    if (lower.includes('daa') || lower.includes('algorithm')) return 'daa';
+    if (lower.includes('digital electronics') || /\bde\b/.test(lower) || lower.includes('electronic')) return 'de';
+    if (lower.includes('c++') || lower.includes('cpp')) return 'cpp';
+    if (lower.includes('discrete') || /\bdm\b/.test(lower)) return 'dm';
+    if (lower.includes('aptitude') || lower.includes('reasoning')) return 'aptitude';
+    return null;
+  }, [isSemesterWorkspace, ws]);
   const ownerUser = allUsers.find(u => u.uid === ws.ownerId);
   const ownerName = ownerUser ? (ownerUser.fullName || ownerUser.username) : 'Owner';
   const langTheme = detectLangTheme(ws);
+
+  // Semester Academic Metrics & Sibling Workspaces
+  const semesterMetrics = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return null;
+    return calculateSemesterMetrics(ws.roadmaps || []);
+  }, [ws, isSemesterWorkspace]);
+
+  const siblingSemesterWorkspaces = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return [];
+    const targetSem = ws.semester || (ws.tag && ws.tag.includes('SEM') ? ws.tag.match(/SEM \d/)?.[0] : null) || 'SEM 3';
+    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
+    return sourceList.filter(w => (
+      w.id !== ws.id &&
+      (w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem)))
+    ));
+  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
+
+  const overallSemesterProgress = useMemo(() => {
+    if (!isSemesterWorkspace) return ws?.progress || 0;
+    const targetSem = ws.semester || 'SEM 3';
+    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
+    const allSemWorkspaces = sourceList.filter(w => (
+      w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem))
+    ));
+    if (allSemWorkspaces.length === 0) return ws?.progress || 0;
+    const totalProg = allSemWorkspaces.reduce((acc, w) => acc + (w.progress || 0), 0);
+    return Math.round(totalProg / allSemWorkspaces.length);
+  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
 
   // Construct collabList from ws.collaborators array
   const collabList = [
@@ -752,6 +910,198 @@ const WorkspaceDetail = () => {
     setIsTaskModalOpen(false);
   };
 
+  // PDF Unit-wise Todo Metrics & Handlers
+  const unitTodos = Array.isArray(ws.unitTodos) ? ws.unitTodos : [];
+  const unitTodosMetrics = calculateUnitTodosMetrics(unitTodos);
+
+  const persistUnitTodos = (nextUnitTodos) => {
+    updateWorkspace(ws.id, {
+      unitTodos: nextUnitTodos,
+      unitTodosInitialized: true
+    });
+  };
+
+  const handleToggleTodoUnitCollapse = (unitId) => {
+    setCollapsedTodoUnits(prev => ({
+      ...prev,
+      [unitId]: !prev[unitId]
+    }));
+  };
+
+  const handleExpandAllTodoUnits = (collapse = false) => {
+    const next = {};
+    unitTodos.forEach(u => {
+      next[u.id] = collapse;
+    });
+    setCollapsedTodoUnits(next);
+  };
+
+  const handleToggleUnitTodo = (unitId, topicId) => {
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => (
+          t.id === topicId ? { ...t, done: !t.done } : t
+        ))
+      };
+    });
+    persistUnitTodos(next);
+  };
+
+  const handleStartEditUnitTodo = (unitId, topic) => {
+    setEditingTodoKey(`${unitId}::${topic.id}`);
+    setEditingTodoText(topic.title);
+  };
+
+  const handleSaveEditUnitTodo = (unitId, topicId) => {
+    const trimmed = editingTodoText.trim();
+    if (!trimmed) {
+      setEditingTodoKey(null);
+      return;
+    }
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => (
+          t.id === topicId ? { ...t, title: trimmed } : t
+        ))
+      };
+    });
+    persistUnitTodos(next);
+    setEditingTodoKey(null);
+    setEditingTodoText('');
+    showToast('✓ Topic updated');
+  };
+
+  const handleDeleteUnitTodo = (unitId, topicId) => {
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).filter(t => t.id !== topicId)
+      };
+    });
+    persistUnitTodos(next);
+    showToast('Topic removed', 'info');
+  };
+
+  const handleOpenTopicNote = (topic) => {
+    if (openNoteTopicId === topic.id) {
+      setOpenNoteTopicId(null);
+      setTopicNoteDraft('');
+    } else {
+      setOpenNoteTopicId(topic.id);
+      setTopicNoteDraft(topic.note || '');
+    }
+  };
+
+  const handleSaveTopicNote = (unitId, topicId) => {
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => (
+          t.id === topicId ? { ...t, note: topicNoteDraft.trim() } : t
+        ))
+      };
+    });
+    persistUnitTodos(next);
+    setOpenNoteTopicId(null);
+    setTopicNoteDraft('');
+    showToast('✓ Personal note saved');
+  };
+
+  const handleAddCustomTopicToUnit = (unitId) => {
+    const trimmed = newUnitTopicText.trim();
+    if (!trimmed) return;
+    const newTopic = {
+      id: `custom-topic-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: trimmed,
+      priority: 'CUSTOM',
+      ref: 'Personal',
+      done: false,
+      note: '',
+      isCustom: true,
+      subtopics: []
+    };
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: [...(u.topics || []), newTopic]
+      };
+    });
+    persistUnitTodos(next);
+    setNewUnitTopicText('');
+    setAddingTopicUnitId(null);
+    showToast('✓ Custom topic added');
+  };
+
+  const handleAddSubtopicToUnitTodo = (unitId, topicId) => {
+    const trimmed = newTodoSubtopicText.trim();
+    if (!trimmed) return;
+    const newSub = {
+      id: `todo-sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: trimmed,
+      done: false
+    };
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => {
+          if (t.id !== topicId) return t;
+          return {
+            ...t,
+            subtopics: [...(t.subtopics || []), newSub]
+          };
+        })
+      };
+    });
+    persistUnitTodos(next);
+    setNewTodoSubtopicText('');
+    setAddingTodoSubtopicKey(null);
+    showToast('✓ Subtopic added');
+  };
+
+  const handleToggleUnitTodoSubtopic = (unitId, topicId, subtopicId) => {
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => {
+          if (t.id !== topicId) return t;
+          return {
+            ...t,
+            subtopics: (t.subtopics || []).map(st => (
+              st.id === subtopicId ? { ...st, done: !st.done } : st
+            ))
+          };
+        })
+      };
+    });
+    persistUnitTodos(next);
+  };
+
+  const handleDeleteUnitTodoSubtopic = (unitId, topicId, subtopicId) => {
+    const next = unitTodos.map(u => {
+      if (u.id !== unitId) return u;
+      return {
+        ...u,
+        topics: (u.topics || []).map(t => {
+          if (t.id !== topicId) return t;
+          return {
+            ...t,
+            subtopics: (t.subtopics || []).filter(st => st.id !== subtopicId)
+          };
+        })
+      };
+    });
+    persistUnitTodos(next);
+  };
+
   // Notepad Actions
   const handleSaveNotes = () => {
     updateWorkspace(id, { notes: notesText });
@@ -920,7 +1270,19 @@ const WorkspaceDetail = () => {
               Workspaces 
               <span className="material-symbols-outlined text-[16px]">chevron_right</span>
             </Link>
-            <span className="text-primary font-bold">{ws.title}</span>
+            {isSemRoute && (
+              <>
+                <Link to="/sem" className="text-on-surface-variant hover:text-white transition-colors flex items-center gap-1">
+                  SEM
+                  <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                </Link>
+                <Link to={`/sem/${encodeURIComponent(decodedSem)}`} className="text-on-surface-variant hover:text-white transition-colors flex items-center gap-1">
+                  {decodedSem}
+                  <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                </Link>
+              </>
+            )}
+            <span className="text-primary font-bold">{ws.subjectName || ws.title}</span>
           </nav>
         </div>
 
@@ -1008,22 +1370,46 @@ const WorkspaceDetail = () => {
                   {ws.title}
                 </h1>
 
-                <div className="flex items-center gap-4 mt-2.5 text-on-surface-variant font-label-md text-xs font-bold uppercase tracking-wider">
-                  <div className="flex flex-col">
-                    <span className="text-primary font-bold text-xs md:text-sm">{ws.progress}%</span>
-                    <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Workspace</span>
+                {isSemesterWorkspace && semesterMetrics ? (
+                  <div className="flex items-center gap-4 mt-2.5 text-on-surface-variant font-label-md text-xs font-bold uppercase tracking-wider">
+                    <div className="flex flex-col">
+                      <span className="text-primary font-bold text-xs md:text-sm">{semesterMetrics.overallPercentage}%</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Exam Ready</span>
+                    </div>
+                    <div className="w-px h-4 md:h-5 bg-white/10"></div>
+                    <div className="flex flex-col">
+                      <span className="text-emerald-400 font-bold text-xs md:text-sm">{semesterMetrics.completedTopics}/{semesterMetrics.totalTopics}</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Mastered</span>
+                    </div>
+                    <div className="w-px h-4 md:h-5 bg-white/10"></div>
+                    <div className="flex flex-col">
+                      <span className="text-amber-400 font-bold text-xs md:text-sm">{semesterMetrics.inProgressTopics}</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">In Progress</span>
+                    </div>
+                    <div className="w-px h-4 md:h-5 bg-white/10"></div>
+                    <div className="flex flex-col">
+                      <span className="text-zinc-400 font-bold text-xs md:text-sm">{semesterMetrics.remainingTopics}</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Remaining</span>
+                    </div>
                   </div>
-                  <div className="w-px h-4 md:h-5 bg-white/10"></div>
-                  <div className="flex flex-col">
-                    <span className="text-white font-bold text-xs md:text-sm">{ws.streak} Days</span>
-                    <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Streak</span>
+                ) : (
+                  <div className="flex items-center gap-4 mt-2.5 text-on-surface-variant font-label-md text-xs font-bold uppercase tracking-wider">
+                    <div className="flex flex-col">
+                      <span className="text-primary font-bold text-xs md:text-sm">{ws.progress}%</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Workspace</span>
+                    </div>
+                    <div className="w-px h-4 md:h-5 bg-white/10"></div>
+                    <div className="flex flex-col">
+                      <span className="text-white font-bold text-xs md:text-sm">{ws.streak} Days</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Streak</span>
+                    </div>
+                    <div className="w-px h-4 md:h-5 bg-white/10"></div>
+                    <div className="flex flex-col">
+                      <span className="text-white font-bold text-xs md:text-sm">{workspaceTasks.length}</span>
+                      <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Tasks Left</span>
+                    </div>
                   </div>
-                  <div className="w-px h-4 md:h-5 bg-white/10"></div>
-                  <div className="flex flex-col">
-                    <span className="text-white font-bold text-xs md:text-sm">{workspaceTasks.length}</span>
-                    <span className="opacity-60 text-[7px] md:text-[8px] mt-0.5">Tasks Left</span>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -1050,7 +1436,479 @@ const WorkspaceDetail = () => {
           {/* Column 1: Left Milestones / Roadmap */}
           <div className="lg:col-span-8 space-y-4 md:space-y-8 workspace-detail-left-col">
             
-            {/* Multi-Roadmaps Section */}
+            {/* Multi-Roadmaps Section or Academic Semester Syllabus */}
+            {isSemesterWorkspace ? (
+              /* ================== ACADEMIC SEMESTER SYLLABUS SECTION ================== */
+              <section className="bg-[#111118]/90 border border-indigo-500/20 rounded-2xl p-4 md:p-6 space-y-5 workspace-roadmap-section shadow-xl shadow-black/20">
+                {/* 1. Academic Header */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/5 pb-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        {ws.semester || 'SEM 3'}
+                      </span>
+                      {ws.subjectCode && (
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10 font-mono">
+                          {ws.subjectCode}
+                        </span>
+                      )}
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                        Official Academic Syllabus
+                      </span>
+                    </div>
+                    <h3 className="font-display-lg text-lg font-bold text-white tracking-wide">
+                      {ws.title}
+                    </h3>
+                    <p className="text-on-surface-variant text-xs mt-0.5">
+                      Exam preparation tracker & individual topic status management
+                    </p>
+                  </div>
+
+                  {/* Actions: Expand/Collapse All */}
+                  <div className="flex items-center gap-2 self-start md:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const allCollapsed = (ws.roadmaps || []).every(rm => collapsedUnits[rm.id]);
+                        if (allCollapsed) {
+                          setCollapsedUnits({});
+                        } else {
+                          const next = {};
+                          (ws.roadmaps || []).forEach(rm => { next[rm.id] = true; });
+                          setCollapsedUnits(next);
+                        }
+                      }}
+                      className="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/5 rounded-lg text-[10px] uppercase font-bold text-zinc-300 transition-all cursor-pointer flex items-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">
+                        {(ws.roadmaps || []).every(rm => collapsedUnits[rm.id]) ? 'unfold_more' : 'unfold_less'}
+                      </span>
+                      <span>{(ws.roadmaps || []).every(rm => collapsedUnits[rm.id]) ? 'Expand All Units' : 'Collapse All Units'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Sibling Subject Navigation Bar for Semester */}
+                {siblingSemesterWorkspaces.length > 0 && (
+                  <div className="p-3 bg-indigo-950/20 border border-indigo-500/20 rounded-xl space-y-2">
+                    <div className="flex items-center justify-between text-[10px] flex-wrap gap-1">
+                      <span className="font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[13px]">school</span>
+                        {ws.semester || 'SEM 3'} Semester Overview
+                      </span>
+                      <span className="text-zinc-300 font-bold">
+                        Overall Progress: <span className="text-indigo-400 font-black">{overallSemesterProgress}%</span> Across {siblingSemesterWorkspaces.length + 1} Subjects
+                      </span>
+                    </div>
+                    
+                    {/* Overall Semester Progress Bar */}
+                    <div className="w-full bg-black/40 h-1.5 rounded-full overflow-hidden border border-white/5">
+                      <div 
+                        className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-indigo-500 via-primary to-cyan-400"
+                        style={{ width: `${overallSemesterProgress}%` }}
+                      />
+                    </div>
+
+                    {/* Sibling Subjects Switcher Pills */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                      {/* Current Subject Pill */}
+                      <div className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/50 text-white text-[11px] font-bold shrink-0 flex items-center gap-1.5 shadow-sm">
+                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+                        <span>{ws.subjectCode || ws.title}</span>
+                        <span className="text-[10px] text-indigo-300 font-mono">({ws.progress}%)</span>
+                      </div>
+
+                      {/* Sibling Subject Pills */}
+                      {siblingSemesterWorkspaces.map((sWs) => (
+                        <button
+                          key={sWs.id}
+                          type="button"
+                          onClick={() => isSemRoute
+                            ? navigate(`/sem/${encodeURIComponent(sWs.semester || decodedSem)}/${sWs.subjectId}`)
+                            : navigate(`/workspaces/${sWs.id}`)}
+                          className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/20 text-zinc-400 hover:text-white text-[11px] font-medium shrink-0 flex items-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          <span>{sWs.subjectCode || sWs.title}</span>
+                          <span className="text-[10px] text-zinc-500 font-mono">({sWs.progress}%)</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Subject Metrics Cards */}
+                {semesterMetrics && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {/* Card 1: Exam Readiness */}
+                    <div className="bg-[#0B0B10] border border-white/5 rounded-xl p-3 space-y-1.5">
+                      <div className="text-[9px] uppercase tracking-wider font-bold text-zinc-400">Exam Readiness</div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-xl font-black text-white">{semesterMetrics.overallPercentage}%</span>
+                        <span className="text-[10px] text-emerald-400 font-bold">
+                          {semesterMetrics.overallPercentage === 100 ? 'Mastered' : 'Progress'}
+                        </span>
+                      </div>
+                      <div className="w-full bg-black/40 h-1.5 rounded-full overflow-hidden border border-white/5">
+                        <div 
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${semesterMetrics.overallPercentage}%`,
+                            background: semesterMetrics.overallPercentage === 100 
+                              ? 'linear-gradient(90deg, #10B981, #06B6D4)' 
+                              : 'linear-gradient(90deg, #6366F1, #8B5CF6)'
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Card 2: Completed / Mastered */}
+                    <div className="bg-[#0B0B10] border border-emerald-500/20 rounded-xl p-3 space-y-1">
+                      <div className="text-[9px] uppercase tracking-wider font-bold text-emerald-400 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                        Mastered Topics
+                      </div>
+                      <div className="text-xl font-black text-emerald-400">
+                        {semesterMetrics.completedTopics} <span className="text-xs text-zinc-500 font-normal">/ {semesterMetrics.totalTopics}</span>
+                      </div>
+                      <div className="text-[10px] text-zinc-400">Completed & Revised</div>
+                    </div>
+
+                    {/* Card 3: In Progress */}
+                    <div className="bg-[#0B0B10] border border-amber-500/20 rounded-xl p-3 space-y-1">
+                      <div className="text-[9px] uppercase tracking-wider font-bold text-amber-400 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[13px]">timelapse</span>
+                        In Progress
+                      </div>
+                      <div className="text-xl font-black text-amber-400">
+                        {semesterMetrics.inProgressTopics}
+                      </div>
+                      <div className="text-[10px] text-zinc-400">Actively Studying</div>
+                    </div>
+
+                    {/* Card 4: Remaining */}
+                    <div className="bg-[#0B0B10] border border-white/5 rounded-xl p-3 space-y-1">
+                      <div className="text-[9px] uppercase tracking-wider font-bold text-zinc-400 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[13px]">radio_button_unchecked</span>
+                        Remaining
+                      </div>
+                      <div className="text-xl font-black text-zinc-300">
+                        {semesterMetrics.remainingTopics}
+                      </div>
+                      <div className="text-[10px] text-zinc-400">Topics to Study</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Pre-Exam Revision Filter Toolbar */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    <span className="text-[10px] uppercase font-bold text-zinc-400 mr-1 shrink-0 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px]">tune</span>
+                      Filter:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRevisionFilter('all')}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        revisionFilter === 'all'
+                          ? 'bg-indigo-500 text-white shadow-sm'
+                          : 'bg-white/5 text-zinc-400 hover:text-white border border-white/5'
+                      }`}
+                    >
+                      All ({semesterMetrics ? semesterMetrics.totalTopics : (ws.roadmaps || []).reduce((acc, r) => acc + (r.topics || []).length, 0)})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRevisionFilter('completed')}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        revisionFilter === 'completed'
+                          ? 'bg-emerald-500 text-white shadow-sm'
+                          : 'bg-white/5 text-zinc-400 hover:text-emerald-400 border border-white/5'
+                      }`}
+                    >
+                      Mastered ({semesterMetrics?.completedTopics || 0})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRevisionFilter('in_progress')}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        revisionFilter === 'in_progress'
+                          ? 'bg-amber-500 text-white shadow-sm'
+                          : 'bg-white/5 text-zinc-400 hover:text-amber-400 border border-white/5'
+                      }`}
+                    >
+                      In Progress ({semesterMetrics?.inProgressTopics || 0})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRevisionFilter('remaining')}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        revisionFilter === 'remaining'
+                          ? 'bg-purple-600 text-white shadow-sm'
+                          : 'bg-white/5 text-zinc-400 hover:text-white border border-white/5'
+                      }`}
+                    >
+                      Needs Revision ({semesterMetrics?.remainingTopics || 0})
+                    </button>
+                  </div>
+
+                  <span className="text-[10px] text-zinc-500 italic">
+                    Click status to cycle: Not Started → In Progress → Mastered
+                  </span>
+                </div>
+
+                {/* 5. Units & Topics List */}
+                <div className="space-y-4 pt-2">
+                  {(ws.roadmaps || []).map((rm, rmIdx) => {
+                    const isUnitCollapsed = Boolean(collapsedUnits[rm.id]);
+                    const unitTotal = (rm.topics || []).length;
+                    const unitCompleted = (rm.topics || []).filter(t => t.status === 'completed' || t.done).length;
+                    const unitInProgress = (rm.topics || []).filter(t => t.status === 'in_progress').length;
+                    const unitPct = unitTotal > 0 ? Math.round((unitCompleted / unitTotal) * 100) : 0;
+                    const isUnitMastered = unitTotal > 0 && unitCompleted === unitTotal;
+
+                    // Filter topics according to active revision filter
+                    const visibleTopics = (rm.topics || []).filter((top) => {
+                      if (revisionFilter === 'all') return true;
+                      if (revisionFilter === 'completed') return top.status === 'completed' || top.done;
+                      if (revisionFilter === 'in_progress') return top.status === 'in_progress';
+                      if (revisionFilter === 'remaining') return top.status !== 'completed' && !top.done;
+                      return true;
+                    });
+
+                    return (
+                      <div
+                        key={rm.id}
+                        className={`border rounded-2xl overflow-hidden transition-all duration-200 ${
+                          isUnitMastered
+                            ? 'border-emerald-500/30 bg-[#0A130F]/40 shadow-sm'
+                            : 'border-white/5 bg-[#0B0B10]'
+                        }`}
+                      >
+                        {/* Unit Card Header */}
+                        <div
+                          onClick={() => {
+                            setCollapsedUnits(prev => ({
+                              ...prev,
+                              [rm.id]: !prev[rm.id]
+                            }));
+                          }}
+                          className="p-3.5 md:p-4 flex items-center justify-between gap-3 bg-white/[0.02] hover:bg-white/[0.04] transition-colors cursor-pointer select-none border-b border-white/5"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {/* Expand/Collapse Chevron */}
+                            <span className={`material-symbols-outlined text-zinc-400 text-lg transition-transform duration-200 shrink-0 ${!isUnitCollapsed ? 'rotate-90 text-indigo-400' : ''}`}>
+                              chevron_right
+                            </span>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="font-bold text-sm text-white tracking-wide truncate">
+                                  {rm.title}
+                                </h4>
+                                {isUnitMastered ? (
+                                  <span className="text-[9px] font-black uppercase tracking-widest text-[#FFB800] bg-[#FFB800]/10 px-2 py-0.5 rounded-full border border-[#FFB800]/30 flex items-center gap-1 shadow-sm">
+                                    <span className="material-symbols-outlined text-[11px]">emoji_events</span>
+                                    UNIT MASTERED
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-zinc-400 font-medium">
+                                    {unitCompleted}/{unitTotal} Completed ({unitPct}%)
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Unit mini progress bar */}
+                              <div className="w-full max-w-md bg-black/40 h-1.5 rounded-full overflow-hidden mt-2 border border-white/5">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${unitPct}%`,
+                                    background: isUnitMastered
+                                      ? 'linear-gradient(90deg, #10B981, #06B6D4)'
+                                      : 'linear-gradient(90deg, #6366F1, #8B5CF6)'
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Right Counter Pill */}
+                          <div className="shrink-0 flex items-center gap-2">
+                            <span className={`text-xs font-black px-2.5 py-1 rounded-lg border ${
+                              isUnitMastered
+                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                : 'bg-white/5 text-zinc-300 border-white/10'
+                            }`}>
+                              {unitPct}%
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Unit Topics Content */}
+                        {!isUnitCollapsed && (
+                          <div className="p-3 md:p-4 space-y-2 bg-[#09090D]/60 animate-fade-in">
+                            {visibleTopics.length === 0 ? (
+                              <div className="p-4 text-center rounded-xl bg-white/[0.01] border border-white/5">
+                                <p className="text-xs text-zinc-400 italic">
+                                  No topics in this unit match the "{revisionFilter}" filter.
+                                </p>
+                              </div>
+                            ) : (
+                              visibleTopics.map((top, tIdx) => {
+                                const isCompleted = top.status === 'completed' || top.done;
+                                const isInProgress = top.status === 'in_progress';
+                                const isNotStarted = !isCompleted && !isInProgress;
+
+                                return (
+                                  <div
+                                    key={top.id || `topic-${tIdx}`}
+                                    className={`p-3 rounded-xl border transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+                                      isCompleted
+                                        ? 'bg-emerald-500/[0.03] border-emerald-500/20 hover:border-emerald-500/40'
+                                        : isInProgress
+                                        ? 'bg-amber-500/[0.04] border-amber-500/30 hover:border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.05)]'
+                                        : 'bg-white/[0.015] border-white/5 hover:border-white/15'
+                                    }`}
+                                  >
+                                    {/* Left: Quick complete button & Topic Title */}
+                                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const nextStatus = isCompleted ? 'not_started' : 'completed';
+                                          updateTopicStatus(ws.id, rm.id, top.id, nextStatus);
+                                        }}
+                                        className={`w-6 h-6 rounded-lg border mt-0.5 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                                          isCompleted
+                                            ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/30'
+                                            : isInProgress
+                                            ? 'bg-amber-500/20 border-amber-500 text-amber-400'
+                                            : 'bg-white/5 border-white/20 text-transparent hover:border-white/40'
+                                        }`}
+                                        title={isCompleted ? "Mark Incomplete" : "Mark Mastered"}
+                                      >
+                                        {isCompleted ? (
+                                          <span className="material-symbols-outlined text-sm font-black">check</span>
+                                        ) : isInProgress ? (
+                                          <span className="material-symbols-outlined text-xs font-bold animate-spin">sync</span>
+                                        ) : (
+                                          <span className="material-symbols-outlined text-xs opacity-0 hover:opacity-100 text-zinc-400">check</span>
+                                        )}
+                                      </button>
+
+                                      <div className="flex-1 min-w-0">
+                                        <div className={`text-xs md:text-sm font-medium leading-relaxed ${
+                                          isCompleted ? 'text-zinc-300 font-semibold' : 'text-zinc-100'
+                                        }`}>
+                                          {top.title}
+                                        </div>
+
+                                        {/* Subtopics if available */}
+                                        {top.subtopics && top.subtopics.length > 0 && (
+                                          <div className="mt-2 pl-2 space-y-1.5 border-l-2 border-white/5">
+                                            {top.subtopics.map(st => {
+                                              const stCompleted = st.status === 'completed' || st.done;
+                                              const stInProgress = st.status === 'in_progress';
+                                              return (
+                                                <div key={st.id} className="flex items-center justify-between gap-2 text-xs py-0.5">
+                                                  <div className="flex items-center gap-2">
+                                                    <button
+                                                      type="button"
+                                                      onClick={() => {
+                                                        const nextSt = stCompleted ? 'not_started' : 'completed';
+                                                        updateTopicStatus(ws.id, rm.id, top.id, nextSt, st.id);
+                                                      }}
+                                                      className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                                                        stCompleted
+                                                          ? 'bg-emerald-500 border-emerald-500 text-white'
+                                                          : stInProgress
+                                                          ? 'bg-amber-500/20 border-amber-500 text-amber-400'
+                                                          : 'bg-white/5 border-white/20'
+                                                      }`}
+                                                    >
+                                                      {stCompleted && <span className="material-symbols-outlined text-[10px] font-black">check</span>}
+                                                    </button>
+                                                    <span className={stCompleted ? 'line-through text-zinc-500' : 'text-zinc-300'}>{st.title}</span>
+                                                  </div>
+                                                  
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      const cycle = stCompleted ? 'not_started' : (stInProgress ? 'completed' : 'in_progress');
+                                                      updateTopicStatus(ws.id, rm.id, top.id, cycle, st.id);
+                                                    }}
+                                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                                                      stCompleted ? 'bg-emerald-500/10 text-emerald-400' : (stInProgress ? 'bg-amber-500/10 text-amber-400' : 'bg-white/5 text-zinc-400')
+                                                    }`}
+                                                  >
+                                                    {stCompleted ? 'Done' : (stInProgress ? 'In Progress' : 'Not Started')}
+                                                  </button>
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    {/* Right: 3-Way Status Toggle Pills */}
+                                    <div className="flex items-center gap-1.5 self-end md:self-auto shrink-0 bg-[#111118] p-1 rounded-xl border border-white/5">
+                                      <button
+                                        type="button"
+                                        onClick={() => updateTopicStatus(ws.id, rm.id, top.id, 'not_started')}
+                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                          isNotStarted
+                                            ? 'bg-white/10 text-white shadow-sm font-black'
+                                            : 'text-zinc-500 hover:text-zinc-300'
+                                        }`}
+                                        title="Mark Not Started"
+                                      >
+                                        <span className="material-symbols-outlined text-[12px]">radio_button_unchecked</span>
+                                        <span>Not Started</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => updateTopicStatus(ws.id, rm.id, top.id, 'in_progress')}
+                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                          isInProgress
+                                            ? 'bg-amber-500 text-black shadow-md shadow-amber-500/30 font-black'
+                                            : 'text-zinc-500 hover:text-amber-400'
+                                        }`}
+                                        title="Mark In Progress"
+                                      >
+                                        <span className="material-symbols-outlined text-[12px]">timelapse</span>
+                                        <span>In Progress</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => updateTopicStatus(ws.id, rm.id, top.id, 'completed')}
+                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                          isCompleted
+                                            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30 font-black'
+                                            : 'text-zinc-500 hover:text-emerald-400'
+                                        }`}
+                                        title="Mark Mastered"
+                                      >
+                                        <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                                        <span>Completed</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : (
+            /* Multi-Roadmaps Section */
             <section className="bg-[#111118]/90 border border-white/5 rounded-2xl p-3 md:p-6 space-y-4 md:space-y-6 workspace-roadmap-section shadow-lg shadow-black/10">
               <div className="flex items-center justify-between border-b border-white/5 pb-4">
                 <div>
@@ -1361,6 +2219,7 @@ const WorkspaceDetail = () => {
                 <p className="text-xs text-on-surface-variant italic">No combined roadmaps found. Add roadmap segments to customize.</p>
               )}
             </section>
+            )}
 
             {/* Workspace Notepad Card */}
             <section className="bg-[#111118]/90 border border-white/5 rounded-2xl p-6 space-y-5 workspace-notepad-section shadow-lg shadow-black/10">
@@ -1404,20 +2263,455 @@ const WorkspaceDetail = () => {
             </section>
 
             {/* Task Management Section */}
-            <section className="bg-[#111118]/90 border border-white/5 rounded-2xl p-6 space-y-6 workspace-todo-section shadow-lg shadow-black/10">
-              <div className="flex items-center justify-between border-b border-white/5 pb-4">
+            <section className="bg-[#111118]/90 border border-white/5 rounded-2xl p-4 sm:p-6 space-y-6 workspace-todo-section shadow-lg shadow-black/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
                 <div>
-                  <h3 className="font-display-lg text-lg font-bold text-white uppercase tracking-wider">Workspace Todo List</h3>
-                  <p className="text-on-surface-variant text-xs mt-1">Tasks linked to this workspace</p>
+                  <h3 className="font-display-lg text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary text-xl">checklist</span>
+                    {isSemesterWorkspace && unitTodos.length > 0 ? `${ws.subjectName || ws.title} — Unit-wise Todos` : 'Workspace Todo List'}
+                  </h3>
+                  <p className="text-on-surface-variant text-xs mt-1">
+                    {isSemesterWorkspace && unitTodos.length > 0
+                      ? `Subject Progress: ${unitTodosMetrics.overallPercentage}% · ${unitTodosMetrics.completedTopics} of ${unitTodosMetrics.totalTopics} Topics Completed`
+                      : 'Tasks linked to this workspace'}
+                  </p>
                 </div>
-                <Button variant="primary" icon="add" className="py-1.5 px-3 text-[10px] font-bold uppercase tracking-wider" onClick={handleOpenAddTask}>
-                  Add Todo
-                </Button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {isSemesterWorkspace && unitTodos.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleExpandAllTodoUnits(false)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-300 transition-colors cursor-pointer"
+                      >
+                        Expand All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleExpandAllTodoUnits(true)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-300 transition-colors cursor-pointer"
+                      >
+                        Collapse All
+                      </button>
+                    </>
+                  )}
+                  <Button variant="primary" icon="add" className="py-1.5 px-3 text-[10px] font-bold uppercase tracking-wider" onClick={handleOpenAddTask}>
+                    Add Todo
+                  </Button>
+                </div>
               </div>
 
+              {/* PDF Unit-wise Exam Checklist for Semester Workspaces */}
+              {isSemesterWorkspace && unitTodos.length > 0 && (
+                <div className="space-y-4">
+                  {/* Subject-level Progress Bar & Priority Filter */}
+                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-white uppercase tracking-wider">Subject Progress</span>
+                      <span className="font-black text-primary">{unitTodosMetrics.overallPercentage}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                      <div
+                        className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-primary via-purple-500 to-fuchsia-500"
+                        style={{ width: `${unitTodosMetrics.overallPercentage}%` }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {[
+                          { id: 'all', label: 'All' },
+                          { id: 'MUST', label: 'MUST' },
+                          { id: 'HIGH', label: 'HIGH' },
+                          { id: 'REVISE', label: 'REVISE' },
+                          { id: 'pending', label: 'Pending' },
+                          { id: 'completed', label: 'Completed' }
+                        ].map(f => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setTodoPriorityFilter(f.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                              todoPriorityFilter === f.id
+                                ? 'bg-primary text-white shadow-sm shadow-primary/30'
+                                : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-zinc-400 font-medium">
+                        {unitTodosMetrics.remainingTopics} remaining
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Collapsible Unit Sections */}
+                  <div className="space-y-3">
+                    {unitTodos.map((unit, uIdx) => {
+                      const uMetric = unitTodosMetrics.unitMetrics[uIdx] || { total: 0, completed: 0, remaining: 0, percentage: 0 };
+                      const isCollapsed = Boolean(collapsedTodoUnits[unit.id]);
+                      const filteredTopics = (unit.topics || []).filter(t => {
+                        if (todoPriorityFilter === 'all') return true;
+                        if (todoPriorityFilter === 'pending') return !t.done;
+                        if (todoPriorityFilter === 'completed') return Boolean(t.done);
+                        return t.priority === todoPriorityFilter;
+                      });
+
+                      return (
+                        <div
+                          key={unit.id}
+                          className="rounded-xl border border-white/5 bg-[#0B0B11] overflow-hidden transition-all duration-200"
+                        >
+                          {/* Unit Header */}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleTodoUnitCollapse(unit.id)}
+                            className="w-full p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/[0.02] hover:bg-white/[0.04] transition-colors text-left cursor-pointer"
+                          >
+                            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                              <span className={`material-symbols-outlined text-primary text-lg transition-transform duration-200 shrink-0 ${isCollapsed ? '' : 'rotate-90'}`}>
+                                chevron_right
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm font-bold text-white truncate sm:whitespace-normal">
+                                  {unit.title}
+                                </h4>
+                                <p className="text-[11px] text-zinc-400 mt-0.5 font-medium">
+                                  {uMetric.total} Topics | {uMetric.completed} Completed | {uMetric.remaining} Remaining | {uMetric.percentage}%
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                              <div className="w-24 h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/5">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-500 ${uMetric.percentage === 100 ? 'bg-emerald-500' : 'bg-primary'}`}
+                                  style={{ width: `${uMetric.percentage}%` }}
+                                />
+                              </div>
+                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-black border ${
+                                uMetric.percentage === 100
+                                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                  : 'bg-primary/15 text-primary border-primary/30'
+                              }`}>
+                                {uMetric.percentage}%
+                              </span>
+                            </div>
+                          </button>
+
+                          {/* Unit Topics List */}
+                          {!isCollapsed && (
+                            <div className="p-3 sm:p-4 space-y-2 border-t border-white/5 animate-fade-in">
+                              {filteredTopics.length === 0 ? (
+                                <p className="text-xs text-zinc-500 italic py-2 text-center">
+                                  No topics match the selected filter in this unit.
+                                </p>
+                              ) : (
+                                filteredTopics.map((topic) => {
+                                  const isEditing = editingTodoKey === `${unit.id}::${topic.id}`;
+                                  const isNoteOpen = openNoteTopicId === topic.id;
+                                  const isAddingSub = addingTodoSubtopicKey === `${unit.id}::${topic.id}`;
+
+                                  const priorityBadgeClass =
+                                    topic.priority === 'MUST'
+                                      ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                                      : topic.priority === 'HIGH'
+                                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                                      : topic.priority === 'CUSTOM'
+                                      ? 'bg-primary/15 text-primary border-primary/30'
+                                      : 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30';
+
+                                  return (
+                                    <div
+                                      key={topic.id}
+                                      className={`rounded-xl border p-3 transition-all duration-200 group ${
+                                        topic.done
+                                          ? 'bg-emerald-500/[0.03] border-emerald-500/20'
+                                          : 'bg-[#111118] border-white/5 hover:border-primary/25'
+                                      }`}
+                                    >
+                                      <div className="flex items-start gap-3">
+                                        {/* Checkbox */}
+                                        <button
+                                          type="button"
+                                          onClick={() => handleToggleUnitTodo(unit.id, topic.id)}
+                                          className={`w-5 h-5 rounded-md border mt-0.5 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                                            topic.done
+                                              ? 'bg-primary border-primary text-white shadow-sm shadow-primary/30'
+                                              : 'border-primary/40 hover:border-primary hover:bg-primary/10 text-transparent'
+                                          }`}
+                                          title={topic.done ? 'Mark as Incomplete' : 'Mark as Completed'}
+                                        >
+                                          <span className="material-symbols-outlined text-[14px] font-bold">check</span>
+                                        </button>
+
+                                        {/* Topic Content */}
+                                        <div className="flex-1 min-w-0 space-y-1.5">
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            {topic.priority && (
+                                              <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border ${priorityBadgeClass}`}>
+                                                {topic.priority}
+                                              </span>
+                                            )}
+                                            {topic.ref && (
+                                              <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-white/5 text-zinc-400 border border-white/5">
+                                                {topic.ref}
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          {isEditing ? (
+                                            <div className="flex items-center gap-2">
+                                              <input
+                                                type="text"
+                                                value={editingTodoText}
+                                                onChange={(e) => setEditingTodoText(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                  if (e.key === 'Enter') handleSaveEditUnitTodo(unit.id, topic.id);
+                                                  if (e.key === 'Escape') setEditingTodoKey(null);
+                                                }}
+                                                className="flex-1 bg-black/50 border border-primary/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                                autoFocus
+                                              />
+                                              <button
+                                                type="button"
+                                                onClick={() => handleSaveEditUnitTodo(unit.id, topic.id)}
+                                                className="px-2.5 py-1.5 rounded-lg bg-primary text-white text-[10px] font-bold uppercase cursor-pointer"
+                                              >
+                                                Save
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => setEditingTodoKey(null)}
+                                                className="px-2 py-1.5 rounded-lg bg-white/5 text-zinc-400 text-[10px] font-bold uppercase cursor-pointer"
+                                              >
+                                                Cancel
+                                              </button>
+                                            </div>
+                                          ) : (
+                                            <p className={`text-xs sm:text-[13px] leading-relaxed font-medium break-words ${
+                                              topic.done ? 'line-through text-zinc-500' : 'text-zinc-100'
+                                            }`}>
+                                              {topic.title}
+                                            </p>
+                                          )}
+
+                                          {/* Saved Personal Note Preview */}
+                                          {topic.note && !isNoteOpen && (
+                                            <div
+                                              onClick={() => handleOpenTopicNote(topic)}
+                                              className="text-[11px] text-purple-300/90 bg-primary/10 border border-primary/20 rounded-lg px-2.5 py-1.5 cursor-pointer hover:bg-primary/15 transition-colors flex items-start gap-1.5"
+                                            >
+                                              <span className="material-symbols-outlined text-[13px] text-primary shrink-0 mt-0.5">sticky_note_2</span>
+                                              <span className="break-words">{topic.note}</span>
+                                            </div>
+                                          )}
+
+                                          {/* Personal Note Editor */}
+                                          {isNoteOpen && (
+                                            <div className="pt-1 space-y-2">
+                                              <textarea
+                                                value={topicNoteDraft}
+                                                onChange={(e) => setTopicNoteDraft(e.target.value)}
+                                                placeholder="Add personal exam notes, formulas, or reminders..."
+                                                rows={2}
+                                                className="w-full bg-black/50 border border-primary/40 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-primary"
+                                              />
+                                              <div className="flex items-center gap-2">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleSaveTopicNote(unit.id, topic.id)}
+                                                  className="px-2.5 py-1 rounded-lg bg-primary text-white text-[10px] font-bold uppercase cursor-pointer"
+                                                >
+                                                  Save Note
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setOpenNoteTopicId(null)}
+                                                  className="px-2.5 py-1 rounded-lg bg-white/5 text-zinc-400 text-[10px] font-bold uppercase cursor-pointer"
+                                                >
+                                                  Close
+                                                </button>
+                                              </div>
+                                            </div>
+                                          )}
+
+                                          {/* Subtopics List */}
+                                          {(topic.subtopics && topic.subtopics.length > 0) && (
+                                            <div className="mt-2 pl-3 border-l border-primary/25 space-y-1.5">
+                                              {topic.subtopics.map(st => (
+                                                <div key={st.id} className="flex items-center justify-between gap-2 group/sub">
+                                                  <div className="flex items-center gap-2 min-w-0">
+                                                    <button
+                                                      type="button"
+                                                      onClick={() => handleToggleUnitTodoSubtopic(unit.id, topic.id, st.id)}
+                                                      className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                                                        st.done ? 'bg-primary border-primary text-white' : 'border-primary/40'
+                                                      }`}
+                                                    >
+                                                      {st.done && <span className="material-symbols-outlined text-[10px] font-bold">check</span>}
+                                                    </button>
+                                                    <span className={`text-[11px] break-words ${st.done ? 'line-through text-zinc-500' : 'text-zinc-300'}`}>
+                                                      {st.title}
+                                                    </span>
+                                                  </div>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteUnitTodoSubtopic(unit.id, topic.id, st.id)}
+                                                    className="opacity-60 hover:opacity-100 text-zinc-500 hover:text-red-400 p-0.5 cursor-pointer"
+                                                    title="Remove subtopic"
+                                                  >
+                                                    <span className="material-symbols-outlined text-[12px]">close</span>
+                                                  </button>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          )}
+
+                                          {/* Add Subtopic Input */}
+                                          {isAddingSub && (
+                                            <div className="flex items-center gap-2 pt-1">
+                                              <input
+                                                type="text"
+                                                value={newTodoSubtopicText}
+                                                onChange={(e) => setNewTodoSubtopicText(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                  if (e.key === 'Enter') handleAddSubtopicToUnitTodo(unit.id, topic.id);
+                                                  if (e.key === 'Escape') setAddingTodoSubtopicKey(null);
+                                                }}
+                                                placeholder="Enter subtopic..."
+                                                className="flex-1 bg-black/50 border border-primary/40 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-zinc-500 focus:outline-none"
+                                                autoFocus
+                                              />
+                                              <button
+                                                type="button"
+                                                onClick={() => handleAddSubtopicToUnitTodo(unit.id, topic.id)}
+                                                className="px-2 py-1 rounded-lg bg-primary text-white text-[10px] font-bold uppercase cursor-pointer"
+                                              >
+                                                Add
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => setAddingTodoSubtopicKey(null)}
+                                                className="px-2 py-1 rounded-lg bg-white/5 text-zinc-400 text-[10px] font-bold uppercase cursor-pointer"
+                                              >
+                                                Cancel
+                                              </button>
+                                            </div>
+                                          )}
+                                        </div>
+
+                                        {/* Topic Action Buttons */}
+                                        <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                                          <button
+                                            type="button"
+                                            onClick={() => handleStartEditUnitTodo(unit.id, topic)}
+                                            className="p-1.5 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                                            title="Edit topic name"
+                                          >
+                                            <span className="material-symbols-outlined text-[14px]">edit</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleOpenTopicNote(topic)}
+                                            className={`p-1.5 rounded-lg hover:bg-white/5 transition-colors cursor-pointer ${
+                                              topic.note ? 'text-primary' : 'text-zinc-400 hover:text-primary'
+                                            }`}
+                                            title="Personal note"
+                                          >
+                                            <span className="material-symbols-outlined text-[14px]">sticky_note_2</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setAddingTodoSubtopicKey(`${unit.id}::${topic.id}`);
+                                              setNewTodoSubtopicText('');
+                                            }}
+                                            className="p-1.5 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-primary transition-colors cursor-pointer"
+                                            title="Add subtopic"
+                                          >
+                                            <span className="material-symbols-outlined text-[14px]">subdirectory_arrow_right</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteUnitTodo(unit.id, topic.id)}
+                                            className="p-1.5 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
+                                            title="Delete topic"
+                                          >
+                                            <span className="material-symbols-outlined text-[14px]">delete</span>
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                              )}
+
+                              {/* Add Custom Topic to Unit */}
+                              {addingTopicUnitId === unit.id ? (
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
+                                  <input
+                                    type="text"
+                                    value={newUnitTopicText}
+                                    onChange={(e) => setNewUnitTopicText(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') handleAddCustomTopicToUnit(unit.id);
+                                      if (e.key === 'Escape') setAddingTopicUnitId(null);
+                                    }}
+                                    placeholder={`Add custom topic to ${unit.title}...`}
+                                    className="flex-1 bg-black/50 border border-primary/40 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none"
+                                    autoFocus
+                                  />
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAddCustomTopicToUnit(unit.id)}
+                                      className="px-3 py-2 rounded-xl bg-primary text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                                    >
+                                      Add Topic
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setAddingTopicUnitId(null)}
+                                      className="px-3 py-2 rounded-xl bg-white/5 text-zinc-400 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAddingTopicUnitId(unit.id);
+                                    setNewUnitTopicText('');
+                                  }}
+                                  className="w-full py-2 px-3 rounded-xl border border-dashed border-white/10 hover:border-primary/40 hover:bg-primary/5 text-[11px] font-semibold text-zinc-400 hover:text-primary transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                >
+                                  <span className="material-symbols-outlined text-sm">add</span>
+                                  Add Custom Topic to Unit
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Existing Custom Workspace Tasks (Preserved & Never Overwritten) */}
               <div className="space-y-3">
+                {isSemesterWorkspace && unitTodos.length > 0 && workspaceTasks.length > 0 && (
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 pt-2 border-t border-white/5">
+                    Custom Workspace Tasks
+                  </h4>
+                )}
                 {workspaceTasks.length === 0 ? (
-                  <p className="text-on-surface-variant text-xs italic py-2">No tasks bound to this workspace.</p>
+                  !(isSemesterWorkspace && unitTodos.length > 0) && (
+                    <p className="text-on-surface-variant text-xs italic py-2">No tasks bound to this workspace.</p>
+                  )
                 ) : (
                   workspaceTasks.map(t => (
                     <div 
@@ -1721,6 +3015,68 @@ const WorkspaceDetail = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-2 py-0.5 rounded-lg bg-blue-500/10 hover:bg-blue-500 text-blue-300 hover:text-black font-bold text-[9px] transition-all shrink-0 border border-blue-500/20 shadow-sm"
+                          >
+                            Open ↗
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ✨ Suggested Academic Resources for Semester Subject */}
+              {isSemesterWorkspace && academicResourceKey && SEMESTER_ACADEMIC_RESOURCES[academicResourceKey] && (
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsSuggestedResourcesOpen(!isSuggestedResourcesOpen)}
+                    className="w-full flex items-center justify-between p-2 rounded-xl bg-indigo-500/[0.04] hover:bg-indigo-500/[0.08] border border-indigo-500/20 transition-all cursor-pointer select-none group"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-xs text-indigo-400">school</span>
+                      <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">
+                        Curated Academic Resources
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] text-zinc-400 font-mono">Exam Guides</span>
+                      <span 
+                        className="material-symbols-outlined text-zinc-400 text-sm transition-transform duration-200"
+                        style={{ transform: isSuggestedResourcesOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                      >
+                        expand_more
+                      </span>
+                    </div>
+                  </button>
+
+                  {isSuggestedResourcesOpen && (
+                    <div className="space-y-1.5 max-h-[300px] overflow-y-auto no-scrollbar pr-0.5 animate-fade-in pt-1">
+                      {SEMESTER_ACADEMIC_RESOURCES[academicResourceKey].map((item) => (
+                        <div 
+                          key={item.name} 
+                          className="p-2 bg-[#08080E] border border-white/[0.06] hover:border-indigo-500/30 rounded-xl flex items-center justify-between gap-2.5 group transition-all"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="material-symbols-outlined text-sm text-indigo-400 shrink-0">{item.icon}</span>
+                            <div className="min-w-0">
+                              <a
+                                href={item.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[11px] font-bold text-white hover:text-indigo-300 transition-colors truncate block leading-snug"
+                              >
+                                {item.name}
+                              </a>
+                              <span className="text-[9px] text-zinc-400 truncate block leading-tight">{item.desc}</span>
+                            </div>
+                          </div>
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2 py-0.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500 text-indigo-300 hover:text-white font-bold text-[9px] transition-all shrink-0 border border-indigo-500/20 shadow-sm"
                           >
                             Open ↗
                           </a>

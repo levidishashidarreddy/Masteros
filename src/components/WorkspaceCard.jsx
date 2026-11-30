@@ -100,6 +100,10 @@ const CARD_LANG_THEMES = {
   tensorflow:   { gradientFrom: '#1C0A00', accent: '#FF6F00', iconKey: null,       iconSlug: 'tensorflow',  iconColor: 'FF6F00', wordmark: 'TENSORFLOW' },
   graphql:      { gradientFrom: '#1A0020', accent: '#E10098', iconKey: null,       iconSlug: 'graphql',     iconColor: 'E10098', wordmark: 'GRAPHQL' },
   linux:        { gradientFrom: '#0A0A00', accent: '#FCC624', iconKey: null,       iconSlug: 'linux',       iconColor: 'FCC624', wordmark: 'LINUX' },
+  de:           { gradientFrom: '#0A1828', accent: '#00F0FF', iconKey: null,       iconSlug: 'arduino',     iconColor: '00F0FF', wordmark: 'DIGITAL ELECTRONICS' },
+  dm:           { gradientFrom: '#1A0E2A', accent: '#C084FC', iconKey: null,       iconSlug: 'wolfram',     iconColor: 'C084FC', wordmark: 'DISCRETE MATH' },
+  aptitude:     { gradientFrom: '#0A1E24', accent: '#34D399', iconKey: null,       iconSlug: 'graphql',     iconColor: '34D399', wordmark: 'APTITUDE & REASONING' },
+  semester:     { gradientFrom: '#150A2A', accent: '#818CF8', iconKey: null,       iconSlug: 'gitbook',     iconColor: '818CF8', wordmark: 'ACADEMIC SYLLABUS' },
   default:      { gradientFrom: '#0D0822', accent: '#8B5CF6', iconKey: null,       iconSlug: null,          iconColor: '8B5CF6', wordmark: null },
 };
 
@@ -142,6 +146,10 @@ const detectCardTheme = (technology, technologySlug, technologyId, tag, category
     if (explicitTarget.includes('graphql')) return CARD_LANG_THEMES.graphql;
     if (explicitTarget.includes('linux')) return CARD_LANG_THEMES.linux;
     if (explicitTarget.includes('java') && !explicitTarget.includes('javascript')) return CARD_LANG_THEMES.java;
+    if (explicitTarget.includes('electronic') || explicitTarget === 'de') return CARD_LANG_THEMES.de;
+    if (explicitTarget.includes('discrete') || explicitTarget === 'dm') return CARD_LANG_THEMES.dm;
+    if (explicitTarget.includes('aptitude')) return CARD_LANG_THEMES.aptitude;
+    if (category === 'Semester' || explicitTarget === 'semester') return CARD_LANG_THEMES.semester;
     
     // Custom/unlisted technology selected: Return generic technology theme with custom wordmark
     return {
@@ -218,6 +226,10 @@ const detectCardTheme = (technology, technologySlug, technologyId, tag, category
     if (tagStr.includes('css')) return CARD_LANG_THEMES.css;
     if (tagStr.includes('git')) return CARD_LANG_THEMES.git;
     if (tagStr.includes('java') && !tagStr.includes('javascript')) return CARD_LANG_THEMES.java;
+    if (tagStr.includes('electronic') || tagStr.includes('circuit')) return CARD_LANG_THEMES.de;
+    if (tagStr.includes('discrete')) return CARD_LANG_THEMES.dm;
+    if (tagStr.includes('aptitude') || tagStr.includes('reasoning')) return CARD_LANG_THEMES.aptitude;
+    if (category === 'Semester' || tagStr.includes('sem')) return CARD_LANG_THEMES.semester;
   }
 
   return CARD_LANG_THEMES.default;

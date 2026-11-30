@@ -12,6 +12,12 @@ import { SearchableSingleSelect } from '../components/SearchableSelect';
 import { WorkspacesSkeleton } from '../components/Skeleton';
 import EmptyState from '../components/EmptyState';
 import { generateRoadmapFromGemini } from '../utils/gemini';
+import { 
+  SEMESTER_LIST, 
+  SEMESTER_SYLLABUS_DATA, 
+  getSemesterSubjects, 
+  createSemesterWorkspacePayload 
+} from '../data/semesterSyllabusData';
 import { sortWorkspacesByRecentActivity } from '../utils/workspaceUtils';
 
 import Toast from '../components/Toast';
@@ -85,7 +91,7 @@ const extractTechnology = (text) => {
 
 const Workspaces = () => {
   const navigate = useNavigate();
-  const { workspaces, collaboratedWorkspaces, allUsers, addWorkspace, updateWorkspace, touchWorkspace, verifySharedWorkspace, requestCollaboration, userProfile, tasks, loading, addTask } = useContext(TaskContext);
+  const { workspaces, collaboratedWorkspaces, semWorkspaces, initSemSubjectWorkspace, allUsers, addWorkspace, updateWorkspace, touchWorkspace, verifySharedWorkspace, requestCollaboration, userProfile, tasks, loading, addTask } = useContext(TaskContext);
 
   const [isLoading, setIsLoading] = useState(loading);
 
@@ -457,6 +463,13 @@ const Workspaces = () => {
   const [aiStage, setAiStage] = useState('');
   const abortControllerRef = useRef(null);
 
+  // Semester Workspace Creation State
+  const [workspaceFlowType, setWorkspaceFlowType] = useState('normal'); // 'normal' | 'semester'
+  const [selectedSemester, setSelectedSemester] = useState('SEM 3');
+  const [selectedSemesterSubjects, setSelectedSemesterSubjects] = useState(['daa', 'de', 'cpp', 'dm', 'java', 'aptitude']);
+  const [expandedPreviewSubject, setExpandedPreviewSubject] = useState(null);
+  const [isCreatingSemesterWs, setIsCreatingSemesterWs] = useState(false);
+
   // Full reset of modal + AI state — called on close and cancel
   const resetModalState = () => {
     // Abort any in-flight API request
@@ -465,6 +478,11 @@ const Workspaces = () => {
       abortControllerRef.current = null;
     }
     setIsModalOpen(false);
+    setWorkspaceFlowType('normal');
+    setSelectedSemester('SEM 3');
+    setSelectedSemesterSubjects(['daa', 'de', 'cpp', 'dm', 'java', 'aptitude']);
+    setExpandedPreviewSubject(null);
+    setIsCreatingSemesterWs(false);
     setNewTitle('');
     setNewDesc('');
     setNewCategory('Learning');
@@ -794,7 +812,7 @@ const Workspaces = () => {
   };
 
   const [activeFilter, setActiveFilter] = useState('All');
-  const filters = ['All', 'Learning', 'Projects', 'Goals', 'Fitness', 'Startup', 'Personal'];
+  const filters = ['All', 'SEM', 'Learning', 'Projects', 'Goals', 'Fitness', 'Startup', 'Personal'];
 
   const handleSelectPath = (path) => {
     if (errors.roadmaps) {
@@ -1002,12 +1020,56 @@ const Workspaces = () => {
     resetModalState();
   };
 
+  const handleCreateSemesterSubmit = async (e) => {
+    if (e) e.preventDefault();
+    if (selectedSemesterSubjects.length === 0) {
+      setErrors(prev => ({ ...prev, semesterSubjects: 'Please select at least one subject to create.' }));
+      return;
+    }
+
+    setErrors(prev => ({ ...prev, semesterSubjects: '' }));
+    setIsCreatingSemesterWs(true);
+
+    try {
+      const available = getSemesterSubjects(selectedSemester);
+      const subjectsToCreate = available.filter(sub => selectedSemesterSubjects.includes(sub.id));
+
+      if (subjectsToCreate.length === 0) {
+        showToast('No subjects selected.', 'error');
+        setIsCreatingSemesterWs(false);
+        return;
+      }
+
+      for (let i = 0; i < subjectsToCreate.length; i++) {
+        const sub = subjectsToCreate[i];
+        const payload = createSemesterWorkspacePayload(sub, selectedSemester);
+        await initSemSubjectWorkspace(payload);
+      }
+
+      showToast(`SEM Workspace ready for ${selectedSemester} (${subjectsToCreate.length} subject${subjectsToCreate.length > 1 ? 's' : ''})!`, 'success');
+      resetModalState();
+      navigate(`/sem/${encodeURIComponent(selectedSemester)}`);
+    } catch (err) {
+      console.error("Error creating semester workspace:", err);
+      showToast('Failed to create semester workspace. Please try again.', 'error');
+    } finally {
+      setIsCreatingSemesterWs(false);
+    }
+  };
+
   const handleOpenWorkspace = (wsId) => {
     navigate(`/workspaces/${wsId}`);
   };
 
+  const currentSemesterSubjects = useMemo(() => {
+    return getSemesterSubjects(selectedSemester);
+  }, [selectedSemester]);
+
   const filteredWorkspaces = useMemo(() => {
+    if (activeFilter === 'SEM') return [];
     const categoryFiltered = (workspaces || []).filter(ws => {
+      // Strictly isolate SEM subjects from normal workspaces
+      if (ws.workspaceType === 'semester' || ws.category === 'Semester') return false;
       if (activeFilter === 'All') return true;
       return ws.category === activeFilter;
     });
@@ -1015,12 +1077,26 @@ const Workspaces = () => {
   }, [workspaces, activeFilter]);
 
   const filteredCollaborated = useMemo(() => {
+    if (activeFilter === 'SEM') return [];
     const categoryFiltered = (collaboratedWorkspaces || []).filter(ws => {
+      if (ws.workspaceType === 'semester' || ws.category === 'Semester') return false;
       if (activeFilter === 'All') return true;
       return ws.category === activeFilter;
     });
     return sortWorkspacesByRecentActivity(categoryFiltered);
   }, [collaboratedWorkspaces, activeFilter]);
+
+  const semSummary = useMemo(() => {
+    const sem3Subjects = getSemesterSubjects('SEM 3');
+    const activeSemWs = (semWorkspaces || []).filter(w => w.semester === 'SEM 3');
+    const avgProgress = activeSemWs.length > 0
+      ? Math.round(activeSemWs.reduce((acc, w) => acc + (w.progress || 0), 0) / sem3Subjects.length)
+      : 0;
+    return {
+      subjectCount: sem3Subjects.length,
+      progress: avgProgress
+    };
+  }, [semWorkspaces]);
 
   if (isLoading) {
     return (
@@ -1119,10 +1195,11 @@ const Workspaces = () => {
                         </button>
                       </div>
                       
-                      {/* Option 1: Create Workspace */}
+                      {/* Option 1: Create Normal Workspace */}
                       <button
                         onClick={() => {
                           setIsAddMenuOpen(false);
+                          setWorkspaceFlowType('normal');
                           setIsModalOpen(true);
                         }}
                         className="w-full text-left p-4 rounded-xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 transition-all flex items-start gap-3.5 cursor-pointer text-white"
@@ -1131,12 +1208,35 @@ const Workspaces = () => {
                           <span className="material-symbols-outlined text-xl">create_new_folder</span>
                         </div>
                         <div className="space-y-0.5">
-                          <div className="text-xs font-black uppercase tracking-wider text-white">Create Workspace</div>
-                          <div className="text-[11px] text-zinc-400 leading-relaxed font-medium">Start a new learning roadmap</div>
+                          <div className="text-xs font-black uppercase tracking-wider text-white">Normal Workspace</div>
+                          <div className="text-[11px] text-zinc-400 leading-relaxed font-medium">Start a new learning roadmap or custom project</div>
+                        </div>
+                      </button>
+
+                      {/* Option 2: Semester Workspace */}
+                      <button
+                        onClick={() => {
+                          setIsAddMenuOpen(false);
+                          setWorkspaceFlowType('semester');
+                          setSelectedSemester('SEM 3');
+                          setSelectedSemesterSubjects(['daa', 'de', 'cpp', 'dm', 'java', 'aptitude']);
+                          setIsModalOpen(true);
+                        }}
+                        className="w-full text-left p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 transition-all flex items-start gap-3.5 cursor-pointer text-white"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+                          <span className="material-symbols-outlined text-xl">school</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black uppercase tracking-wider text-white">Semester Workspace</span>
+                            <span className="text-[9px] bg-indigo-500/20 text-indigo-300 font-bold px-1.5 py-0.5 rounded border border-indigo-500/30">NEW</span>
+                          </div>
+                          <div className="text-[11px] text-zinc-400 leading-relaxed font-medium">College academic syllabus for SEM 1 – SEM 8</div>
                         </div>
                       </button>
                       
-                      {/* Option 2: Join / View Workspace */}
+                      {/* Option 3: Join / View Workspace */}
                       <button
                         onClick={() => {
                           setIsAddMenuOpen(false);
@@ -1171,10 +1271,11 @@ const Workspaces = () => {
                         <span className="text-[9px] text-[#8B5CF6] font-bold">MasterOS</span>
                       </div>
                       
-                      {/* Option 1: Create Workspace */}
+                      {/* Option 1: Normal Workspace */}
                       <button
                         onClick={() => {
                           setIsAddMenuOpen(false);
+                          setWorkspaceFlowType('normal');
                           setIsModalOpen(true);
                         }}
                         className="w-full text-left p-3.5 rounded-xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/5 hover:bg-[#8B5CF6]/15 hover:border-[#8B5CF6]/50 transition-all flex items-start gap-3 cursor-pointer group/opt text-white border-0 bg-transparent"
@@ -1183,12 +1284,35 @@ const Workspaces = () => {
                           <span className="material-symbols-outlined text-[18px]">create_new_folder</span>
                         </div>
                         <div className="space-y-0.5">
-                          <div className="text-xs font-black uppercase tracking-wider text-white group-hover/opt:text-primary transition-colors">Create Workspace</div>
-                          <div className="text-[10px] text-on-surface-variant leading-relaxed font-medium">Start a new learning roadmap</div>
+                          <div className="text-xs font-black uppercase tracking-wider text-white group-hover/opt:text-primary transition-colors">Normal Workspace</div>
+                          <div className="text-[10px] text-on-surface-variant leading-relaxed font-medium">Start a new learning roadmap or project</div>
+                        </div>
+                      </button>
+
+                      {/* Option 2: Semester Workspace */}
+                      <button
+                        onClick={() => {
+                          setIsAddMenuOpen(false);
+                          setWorkspaceFlowType('semester');
+                          setSelectedSemester('SEM 3');
+                          setSelectedSemesterSubjects(['daa', 'de', 'cpp', 'dm', 'java', 'aptitude']);
+                          setIsModalOpen(true);
+                        }}
+                        className="w-full text-left p-3.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 hover:bg-indigo-500/15 hover:border-indigo-500/50 transition-all flex items-start gap-3 cursor-pointer group/opt text-white border-0 bg-transparent"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover/opt:scale-105 group-hover/opt:border-indigo-400 transition-all shrink-0">
+                          <span className="material-symbols-outlined text-[18px]">school</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-black uppercase tracking-wider text-white group-hover/opt:text-indigo-400 transition-colors">Semester Workspace</span>
+                            <span className="text-[8px] bg-indigo-500/20 text-indigo-300 font-bold px-1 py-0.5 rounded border border-indigo-500/30">NEW</span>
+                          </div>
+                          <div className="text-[10px] text-on-surface-variant leading-relaxed font-medium">Official college syllabus (SEM 1 – SEM 8)</div>
                         </div>
                       </button>
                       
-                      {/* Option 2: Join / View Workspace */}
+                      {/* Option 3: Join / View Workspace */}
                       <button
                         onClick={() => {
                           setIsAddMenuOpen(false);
@@ -1228,7 +1352,63 @@ const Workspaces = () => {
             ))}
           </div>
 
+          {/* Dedicated SEM (Semester) Independent Category */}
+          {(activeFilter === 'All' || activeFilter === 'SEM') && (
+            <section className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#8B5CF6]" />
+                  <h2 className="font-display-lg text-sm font-black uppercase tracking-widest text-zinc-300">
+                    SEM — Academic Semester Workspace
+                  </h2>
+                </div>
+                <span className="text-[11px] font-semibold text-primary">Independent Category</span>
+              </div>
+
+              <div
+                onClick={() => navigate('/sem')}
+                className="group relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-[#1C0B3C]/90 via-[#12121B] to-[#0B0B11] p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15"
+              >
+                <div className="absolute -right-16 -top-16 w-48 h-48 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex items-start sm:items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0 shadow-inner">
+                      <span className="material-symbols-outlined text-3xl">school</span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-md bg-primary/20 border border-primary/30 text-[10px] font-black uppercase tracking-widest text-primary">
+                          SEM
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300">
+                          SEM 3 Active · {semSummary.subjectCount} Subjects
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors">
+                        Semester Academic Hub (SEM 1 – SEM 8)
+                      </h3>
+                      <p className="text-xs text-zinc-400 max-w-2xl">
+                        Access your dedicated college syllabus, PDF-extracted unit-wise Todos, exam readiness tracker, and subject-isolated resources.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0 self-end sm:self-center">
+                    <div className="text-right">
+                      <div className="text-lg font-black text-white">{semSummary.progress}%</div>
+                      <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">SEM 3 Progress</div>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/25 group-hover:translate-x-1 transition-transform">
+                      <span className="material-symbols-outlined text-xl">arrow_forward</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Workspaces Grid */}
+          {activeFilter !== 'SEM' && (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
             {/* Render workspaces list */}
             {filteredWorkspaces.length === 0 ? (
@@ -1281,9 +1461,10 @@ const Workspaces = () => {
               ))
             )}
           </div>
+          )}
 
           {/* Collaborated Workspaces Section */}
-          {(collaboratedWorkspaces || []).length > 0 && (
+          {activeFilter !== 'SEM' && (collaboratedWorkspaces || []).length > 0 && (
             <div className="space-y-6 pt-4">
               <div className="border-t border-white/5 pt-8">
                 <h3 className="font-display-lg text-lg font-bold text-white uppercase tracking-wider mb-2">
@@ -1337,7 +1518,47 @@ const Workspaces = () => {
       </main>
 
       {/* Create Workspace Modal */}
-      <Modal isOpen={isModalOpen} onClose={resetModalState} title="Create New Workspace">
+      <Modal isOpen={isModalOpen} onClose={resetModalState} title={workspaceFlowType === 'semester' ? "Create Semester Workspace" : "Create New Workspace"}>
+        {/* Top Workspace Flow Selector */}
+        <div className="grid grid-cols-2 gap-2 p-1 bg-white/[0.04] border border-white/5 rounded-xl mb-5">
+          <button
+            type="button"
+            onClick={() => {
+              setWorkspaceFlowType('normal');
+              setErrors({});
+            }}
+            className={`py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              workspaceFlowType === 'normal'
+                ? 'bg-primary text-white shadow-lg shadow-primary/20 font-black'
+                : 'text-zinc-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[17px]">folder</span>
+            <span>Normal Workspace</span>
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => {
+              setWorkspaceFlowType('semester');
+              if (selectedSemesterSubjects.length === 0) {
+                setSelectedSemesterSubjects(['daa', 'de', 'cpp', 'dm', 'java', 'aptitude']);
+              }
+              setErrors({});
+            }}
+            className={`py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              workspaceFlowType === 'semester'
+                ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25 font-black'
+                : 'text-zinc-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[17px]">school</span>
+            <span>Semester Workspace</span>
+            <span className="text-[9px] bg-white/20 text-white font-bold px-1.5 py-0.2 rounded-full">NEW</span>
+          </button>
+        </div>
+
+        {workspaceFlowType === 'normal' ? (
         <form onSubmit={handleCreateSubmit} className="space-y-5">
           <InputField
             id="ws-title"
@@ -2095,6 +2316,248 @@ const Workspaces = () => {
             )}
           </div>
         </form>
+        ) : (
+        /* Semester Workspace Academic Flow */
+        <form onSubmit={handleCreateSemesterSubmit} className="space-y-5 animate-fade-in">
+          {/* Header Description */}
+          <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3.5 flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0 mt-0.5">
+              <span className="material-symbols-outlined text-[18px]">menu_book</span>
+            </div>
+            <div className="space-y-0.5">
+              <h4 className="text-xs font-bold text-white tracking-wide">Academic Course Syllabus Tracking</h4>
+              <p className="text-[11px] text-zinc-300 leading-relaxed">
+                Structured into Units and Exam Topics directly from your college syllabus. Each selected subject generates a dedicated workspace with its own resources, revision tracking, and exam notes.
+              </p>
+            </div>
+          </div>
+
+          {/* 1. Semester Selection */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+                1. Select Semester
+              </label>
+              <span className="text-[10px] text-zinc-400 font-medium">SEM 1 – SEM 8</span>
+            </div>
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 bg-[#111118]/80 p-2 rounded-xl border border-white/5">
+              {SEMESTER_LIST.map((sem) => {
+                const isSelected = selectedSemester === sem.id;
+                const subs = SEMESTER_SYLLABUS_DATA[sem.id] || [];
+                const hasSyllabus = subs.length > 0;
+                return (
+                  <button
+                    key={sem.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSemester(sem.id);
+                      setSelectedSemesterSubjects(subs.map(s => s.id));
+                      setErrors(prev => ({ ...prev, semesterSubjects: '' }));
+                    }}
+                    className={`py-2 px-1 rounded-lg flex flex-col items-center justify-center text-center transition-all cursor-pointer relative ${
+                      isSelected
+                        ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/30 font-black'
+                        : 'bg-white/[0.02] text-zinc-400 hover:text-white hover:bg-white/[0.05] border border-white/5'
+                    }`}
+                  >
+                    <span className="text-xs font-black tracking-wider">{sem.short}</span>
+                    {hasSyllabus && (
+                      <span className={`w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : 'bg-emerald-400'}`} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Subjects Available for Selected Semester */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-white/5 pb-2">
+              <div className="flex items-center gap-2">
+                <label className="block text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+                  2. Select Subjects in {selectedSemester}
+                </label>
+                <span className="text-[10px] bg-white/5 text-zinc-300 font-semibold px-2 py-0.5 rounded-full border border-white/5">
+                  {currentSemesterSubjects.length} Available
+                </span>
+              </div>
+              {currentSemesterSubjects.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSemesterSubjects(currentSemesterSubjects.map(s => s.id));
+                      setErrors(prev => ({ ...prev, semesterSubjects: '' }));
+                    }}
+                    className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    Select All
+                  </button>
+                  <span className="text-white/20 text-xs">•</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSemesterSubjects([])}
+                    className="text-[10px] text-zinc-400 hover:text-zinc-200 font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {currentSemesterSubjects.length === 0 ? (
+              <div className="p-8 bg-white/[0.018] border border-white/[0.07] rounded-xl text-center space-y-2">
+                <span className="material-symbols-outlined text-zinc-500 text-3xl">auto_stories</span>
+                <p className="text-xs text-white font-bold">Syllabus for {selectedSemester} coming soon</p>
+                <p className="text-[11px] text-zinc-400 max-w-sm mx-auto">
+                  SEM 3 is currently loaded with complete official university syllabi (DAA, Digital Electronics, OOPs with C++, Discrete Mathematics, Advanced Java, and Aptitude).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSemester('SEM 3');
+                    setSelectedSemesterSubjects(SEMESTER_SYLLABUS_DATA['SEM 3'].map(s => s.id));
+                  }}
+                  className="mt-2 px-3 py-1.5 bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 rounded-lg text-xs font-bold cursor-pointer transition-all"
+                >
+                  Switch to SEM 3
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-[380px] overflow-y-auto no-scrollbar pr-1">
+                {currentSemesterSubjects.map((sub) => {
+                  const isChecked = selectedSemesterSubjects.includes(sub.id);
+                  const isExpanded = expandedPreviewSubject === sub.id;
+                  const totalTopics = (sub.units || []).reduce((acc, u) => acc + (u.topics ? u.topics.length : 0), 0);
+
+                  return (
+                    <div
+                      key={sub.id}
+                      className={`border rounded-xl transition-all overflow-hidden ${
+                        isChecked
+                          ? 'border-indigo-500/50 bg-indigo-500/[0.06] shadow-sm'
+                          : 'border-white/5 bg-[#0e0e16]/60 hover:border-white/15'
+                      }`}
+                    >
+                      <div
+                        onClick={() => {
+                          if (isChecked) {
+                            setSelectedSemesterSubjects(prev => prev.filter(id => id !== sub.id));
+                          } else {
+                            setSelectedSemesterSubjects(prev => [...prev, sub.id]);
+                            setErrors(prev => ({ ...prev, semesterSubjects: '' }));
+                          }
+                        }}
+                        className="p-3.5 flex items-start gap-3 cursor-pointer select-none"
+                      >
+                        {/* Checkbox */}
+                        <div
+                          className={`w-5 h-5 rounded-[6px] border mt-0.5 flex items-center justify-center shrink-0 transition-all ${
+                            isChecked
+                              ? 'bg-indigo-500 border-indigo-500 text-white shadow-[0_0_8px_rgba(99,102,241,0.4)]'
+                              : 'bg-white/5 border-white/20'
+                          }`}
+                        >
+                          {isChecked && <span className="material-symbols-outlined text-[13px] font-black">check</span>}
+                        </div>
+
+                        {/* Details */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                              {sub.code}
+                            </span>
+                            <span className="text-xs font-bold text-white tracking-wide">{sub.title}</span>
+                          </div>
+                          <p className="text-[11px] text-zinc-400 mt-1 line-clamp-1">{sub.description}</p>
+                          <div className="flex items-center gap-3 mt-2 text-[10px] text-zinc-500 font-medium">
+                            <span>{(sub.units || []).length} Units</span>
+                            <span>•</span>
+                            <span>{totalTopics} Syllabus Topics</span>
+                          </div>
+                        </div>
+
+                        {/* Preview toggle */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedPreviewSubject(isExpanded ? null : sub.id);
+                          }}
+                          className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-zinc-300 text-[10px] font-bold flex items-center gap-1 shrink-0 transition-all cursor-pointer"
+                          title="Preview Units & Topics"
+                        >
+                          <span>{isExpanded ? 'Hide' : 'Preview'}</span>
+                          <span className={`material-symbols-outlined text-[13px] transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                            expand_more
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Expandable Syllabus Preview */}
+                      {isExpanded && (
+                        <div className="px-4 py-3 bg-black/40 border-t border-white/5 space-y-3 animate-fade-in">
+                          <div className="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">
+                            Official Syllabus Breakdown
+                          </div>
+                          <div className="space-y-2">
+                            {(sub.units || []).map((u) => (
+                              <div key={u.id} className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 space-y-1">
+                                <div className="text-[11px] font-bold text-white flex items-center gap-2">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                                  {u.title}
+                                </div>
+                                <div className="pl-3.5 space-y-0.5 pt-1">
+                                  {(u.topics || []).map((top) => (
+                                    <div key={top.id} className="text-[10px] text-zinc-400 leading-relaxed flex items-start gap-1.5">
+                                      <span className="text-zinc-600 mt-0.5">•</span>
+                                      <span>{top.title}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {errors.semesterSubjects && (
+            <p className="text-[11px] text-red-400 font-bold animate-fade-in flex items-center gap-1">
+              <span>❌</span> {errors.semesterSubjects}
+            </p>
+          )}
+
+          {/* Footer Controls */}
+          <div className="flex justify-between items-center pt-4 border-t border-white/5">
+            <span className="text-xs text-zinc-400 font-medium">
+              {selectedSemesterSubjects.length} subject{selectedSemesterSubjects.length !== 1 ? 's' : ''} selected
+            </span>
+            <div className="flex gap-3">
+              <Button variant="ghost" onClick={resetModalState} type="button">
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                icon="school"
+                disabled={isCreatingSemesterWs || selectedSemesterSubjects.length === 0}
+              >
+                {isCreatingSemesterWs
+                  ? 'Generating Workspaces...'
+                  : selectedSemesterSubjects.length > 1
+                  ? `Create ${selectedSemesterSubjects.length} Workspaces`
+                  : 'Create Workspace'}
+              </Button>
+            </div>
+          </div>
+        </form>
+        )}
       </Modal>
 
       <Modal isOpen={isJoinSharedModalOpen} onClose={resetJoinSharedModal} title={sharedViewStep === 'verify' ? "View Shared Workspace" : sharedViewStep === 'view' ? "Shared Workspace Preview" : "Copy Tracks"}>

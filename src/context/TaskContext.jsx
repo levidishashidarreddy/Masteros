@@ -801,6 +801,10 @@ export const TaskProvider = ({ children }) => {
     const cached = localStorage.getItem('cache_workspaces');
     return cached ? JSON.parse(cached) : [];
   });
+  const [semWorkspaces, setSemWorkspaces] = useState(() => {
+    const cached = localStorage.getItem('cache_sem_workspaces');
+    return cached ? JSON.parse(cached) : [];
+  });
   const [collaboratedWorkspaces, setCollaboratedWorkspaces] = useState(() => {
     const cached = localStorage.getItem('cache_collaborated_workspaces');
     return cached ? JSON.parse(cached) : [];
@@ -1327,6 +1331,19 @@ export const TaskProvider = ({ children }) => {
       markDataStreamResolved('workspaces');
     });
 
+    // E2. Listen to isolated SEM Workspaces
+    const semWsQuery = query(collection(db, 'semWorkspaces'), where('ownerId', '==', uid));
+    const unsubscribeSemWs = onSnapshot(semWsQuery, (snapshot) => {
+      const list = [];
+      snapshot.forEach((docSnap) => {
+        list.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      setSemWorkspaces(list);
+      localStorage.setItem('cache_sem_workspaces', JSON.stringify(list));
+    }, (err) => {
+      console.error("Error listening to semWorkspaces:", err);
+    });
+
     // E3. Listen to userRoadmaps
     const roadmapsQuery = query(collection(db, 'userRoadmaps'), where('userId', '==', uid));
     const unsubscribeJourneys = onSnapshot(roadmapsQuery, (snapshot) => {
@@ -1496,6 +1513,7 @@ export const TaskProvider = ({ children }) => {
       unsubscribeExams();
       unsubscribeAssign();
       unsubscribeWs();
+      unsubscribeSemWs();
       unsubscribeCollabWs();
       unsubscribeJourneys();
       unsubscribeSaved();
@@ -2278,20 +2296,40 @@ export const TaskProvider = ({ children }) => {
       colorTheme: workspace.colorTheme || 'primary',
       category: workspace.category || 'Learning',
       roadmaps: workspace.roadmaps || [],
+      unitTodos: workspace.unitTodos || [],
       notes: workspace.notes || '### Workspace Notes',
       resources: workspace.resources || [],
       projects: workspace.projects || [],
       milestones: workspace.milestones || [],
       collaborators: workspace.collaborators || [],
       createdAt: workspace.createdAt || now,
-      lastActivityAt: workspace.lastActivityAt || workspace.createdAt || now
+      lastActivityAt: workspace.lastActivityAt || workspace.createdAt || now,
+      // Semester Academic Workspace attributes
+      workspaceType: workspace.workspaceType || (workspace.category === 'Semester' ? 'semester' : 'normal'),
+      semester: workspace.semester || '',
+      subjectCode: workspace.subjectCode || '',
+      subjectId: workspace.subjectId || '',
+      subjectName: workspace.subjectName || ''
     };
-    await setDoc(doc(db, 'workspaces', wsId), newWorkspace);
 
-    const featured = userProfile.featuredWorkspaces || [];
-    await updateDoc(doc(db, 'users', currentUser.uid), {
-      featuredWorkspaces: [wsId, ...featured]
+    // Optimistic local update for instant UI feedback & offline/guest resilience
+    setWorkspaces(prev => {
+      const exists = prev.some(w => w.id === wsId);
+      const next = exists 
+        ? prev.map(w => w.id === wsId ? { id: wsId, ...newWorkspace } : w) 
+        : [{ id: wsId, ...newWorkspace }, ...prev];
+      localStorage.setItem('cache_workspaces', JSON.stringify(next));
+      return next;
     });
+
+    if (!isGuestMode) {
+      await setDoc(doc(db, 'workspaces', wsId), newWorkspace);
+
+      const featured = userProfile.featuredWorkspaces || [];
+      await updateDoc(doc(db, 'users', currentUser.uid), {
+        featuredWorkspaces: [wsId, ...featured]
+      });
+    }
   };
 
   const syncSharedWorkspace = async (wsId, wsData) => {
@@ -2399,10 +2437,16 @@ export const TaskProvider = ({ children }) => {
       ...updatedFields
     };
 
-    setWorkspaces(prev => prev.map(w => w.id === wsId ? { ...w, ...fieldsToSave } : w));
+    setWorkspaces(prev => {
+      const next = prev.map(w => w.id === wsId ? { ...w, ...fieldsToSave } : w);
+      localStorage.setItem('cache_workspaces', JSON.stringify(next));
+      return next;
+    });
     setCollaboratedWorkspaces(prev => prev.map(w => w.id === wsId ? { ...w, ...fieldsToSave } : w));
 
-    await updateDoc(doc(db, 'workspaces', wsId), fieldsToSave);
+    if (!isGuestMode) {
+      await updateDoc(doc(db, 'workspaces', wsId), fieldsToSave);
+    }
 
     const wsObj = workspaces.find(w => w.id === wsId) || collaboratedWorkspaces.find(w => w.id === wsId);
     if (wsObj) {
@@ -2630,6 +2674,260 @@ export const TaskProvider = ({ children }) => {
       // Revert optimistic updates on error
       setWorkspaces(prev => updateLocalWorkspaces(prev, !isNowDone));
       setCollaboratedWorkspaces(prev => updateLocalWorkspaces(prev, !isNowDone));
+    }
+  };
+
+  // Detailed Topic Tracking for Semester & Standard Workspaces
+  // Supports 'not_started', 'in_progress', 'completed' status
+  const updateTopicStatus = async (wsId, roadmapId, topicId, status, subtopicId = null) => {
+    if (!currentUser) return;
+
+    const localWs = workspaces.find(w => w.id === wsId) || collaboratedWorkspaces.find(w => w.id === wsId);
+    if (!localWs) return;
+
+    const updateRoadmapsData = (roadmaps) => {
+      return (roadmaps || []).map((rm) => {
+        if (rm.id !== roadmapId) return rm;
+
+        const updatedTopics = (rm.topics || []).map((t) => {
+          if (t.id !== topicId) return t;
+
+          if (subtopicId) {
+            // Updating a specific subtopic
+            const updatedSubtopics = (t.subtopics || []).map((st) => {
+              if (st.id !== subtopicId) return st;
+              const isDone = status === 'completed';
+              return { ...st, status, done: isDone };
+            });
+
+            // Derive parent topic status from subtopics
+            const allCompleted = updatedSubtopics.length > 0 && updatedSubtopics.every(st => st.status === 'completed' || st.done);
+            const hasStarted = updatedSubtopics.some(st => st.status === 'in_progress' || st.status === 'completed' || st.done);
+            const parentStatus = allCompleted ? 'completed' : (hasStarted ? 'in_progress' : 'not_started');
+
+            return {
+              ...t,
+              status: parentStatus,
+              done: allCompleted,
+              subtopics: updatedSubtopics
+            };
+          } else {
+            // Updating the topic directly
+            const isDone = status === 'completed';
+            const updatedSubtopics = (t.subtopics || []).map((st) => {
+              if (status === 'completed') {
+                return { ...st, status: 'completed', done: true };
+              } else if (status === 'not_started') {
+                return { ...st, status: 'not_started', done: false };
+              }
+              return st;
+            });
+
+            return {
+              ...t,
+              status,
+              done: isDone,
+              subtopics: updatedSubtopics
+            };
+          }
+        });
+
+        return { ...rm, topics: updatedTopics };
+      });
+    };
+
+    const calculateOverallProgress = (roadmaps) => {
+      let total = 0;
+      let completed = 0;
+
+      roadmaps.forEach((rm) => {
+        (rm.topics || []).forEach((t) => {
+          if (t.subtopics && t.subtopics.length > 0) {
+            t.subtopics.forEach((st) => {
+              total++;
+              if (st.status === 'completed' || st.done) completed++;
+            });
+          } else {
+            total++;
+            if (t.status === 'completed' || t.done) completed++;
+          }
+        });
+      });
+
+      return total > 0 ? Math.round((completed / total) * 100) : 0;
+    };
+
+    const now = new Date().toISOString();
+    const updatedRoadmaps = updateRoadmapsData(localWs.roadmaps || []);
+    const newProgress = calculateOverallProgress(updatedRoadmaps);
+
+    const updateList = (list) => {
+      return list.map(ws => {
+        if (ws.id !== wsId) return ws;
+        return {
+          ...ws,
+          roadmaps: updatedRoadmaps,
+          progress: newProgress,
+          lastActivityAt: now
+        };
+      });
+    };
+
+    // Optimistically update states & localStorage
+    setWorkspaces(prev => {
+      const next = updateList(prev);
+      localStorage.setItem('cache_workspaces', JSON.stringify(next));
+      return next;
+    });
+    setCollaboratedWorkspaces(prev => updateList(prev));
+
+    try {
+      if (!isGuestMode) {
+        const wsRef = doc(db, 'workspaces', wsId);
+        await updateDoc(wsRef, {
+          roadmaps: updatedRoadmaps,
+          progress: newProgress,
+          lastActivityAt: now
+        });
+
+        if (localWs.isShared && localWs.shareId) {
+          const mergedWs = { ...localWs, roadmaps: updatedRoadmaps, progress: newProgress };
+          await syncSharedWorkspace(wsId, mergedWs);
+        }
+      }
+
+      if (status === 'completed') {
+        await logProductiveActivity('topic');
+      }
+    } catch (err) {
+      console.error("Error updating topic status:", err);
+    }
+  };
+
+  // ================= ISOLATED SEM WORKSPACE OPERATIONS =================
+  const initSemSubjectWorkspace = async (payload) => {
+    if (!currentUser || !payload) return null;
+    const semSlug = (payload.semester || 'sem3').toLowerCase().replace(/\s+/g, '');
+    const semWsId = `${currentUser.uid}_${semSlug}_${payload.subjectId}`;
+
+    const existing = semWorkspaces.find(w => w.id === semWsId || (w.semester === payload.semester && w.subjectId === payload.subjectId));
+    if (existing) return existing;
+
+    const now = new Date().toISOString();
+    const newSemWs = {
+      ...payload,
+      id: semWsId,
+      ownerId: currentUser.uid,
+      userId: currentUser.uid,
+      workspaceType: 'semester',
+      unitTodosInitialized: true,
+      createdAt: now,
+      lastActivityAt: now
+    };
+
+    setSemWorkspaces(prev => {
+      if (prev.some(w => w.id === semWsId)) return prev;
+      const next = [...prev, newSemWs];
+      localStorage.setItem('cache_sem_workspaces', JSON.stringify(next));
+      return next;
+    });
+
+    if (!isGuestMode) {
+      try {
+        await setDoc(doc(db, 'semWorkspaces', semWsId), newSemWs, { merge: true });
+      } catch (err) {
+        console.error("Error initializing semWorkspace:", err);
+      }
+    }
+    return newSemWs;
+  };
+
+  const updateSemWorkspace = async (semWsId, updatedFields) => {
+    if (!currentUser) return;
+    const now = new Date().toISOString();
+    const fieldsToSave = {
+      lastActivityAt: now,
+      ...updatedFields
+    };
+
+    setSemWorkspaces(prev => {
+      const next = prev.map(w => w.id === semWsId ? { ...w, ...fieldsToSave } : w);
+      localStorage.setItem('cache_sem_workspaces', JSON.stringify(next));
+      return next;
+    });
+
+    if (!isGuestMode) {
+      try {
+        await updateDoc(doc(db, 'semWorkspaces', semWsId), fieldsToSave);
+      } catch (err) {
+        console.error("Error updating semWorkspace:", err);
+      }
+    }
+
+    const wsObj = semWorkspaces.find(w => w.id === semWsId);
+    if (wsObj) {
+      const mergedWs = { ...wsObj, ...fieldsToSave };
+      if (mergedWs.isShared && mergedWs.shareId) {
+        await syncSharedWorkspace(semWsId, mergedWs);
+      }
+    }
+  };
+
+  const updateSemTopicStatus = async (semWsId, roadmapId, topicId, status, subtopicId = null) => {
+    if (!currentUser) return;
+    const localWs = semWorkspaces.find(w => w.id === semWsId);
+    if (!localWs) return;
+
+    const updatedRoadmaps = (localWs.roadmaps || []).map((rm) => {
+      if (rm.id !== roadmapId) return rm;
+      const updatedTopics = (rm.topics || []).map((t) => {
+        if (t.id !== topicId) return t;
+        if (subtopicId) {
+          const updatedSubtopics = (t.subtopics || []).map((st) => {
+            if (st.id !== subtopicId) return st;
+            return { ...st, status, done: status === 'completed' };
+          });
+          const allCompleted = updatedSubtopics.length > 0 && updatedSubtopics.every(st => st.status === 'completed' || st.done);
+          const hasStarted = updatedSubtopics.some(st => st.status === 'in_progress' || st.status === 'completed' || st.done);
+          const parentStatus = allCompleted ? 'completed' : (hasStarted ? 'in_progress' : 'not_started');
+          return { ...t, status: parentStatus, done: allCompleted, subtopics: updatedSubtopics };
+        } else {
+          const isDone = status === 'completed';
+          const updatedSubtopics = (t.subtopics || []).map((st) => {
+            if (status === 'completed') return { ...st, status: 'completed', done: true };
+            if (status === 'not_started') return { ...st, status: 'not_started', done: false };
+            return st;
+          });
+          return { ...t, status, done: isDone, subtopics: updatedSubtopics };
+        }
+      });
+      return { ...rm, topics: updatedTopics };
+    });
+
+    let total = 0;
+    let completed = 0;
+    updatedRoadmaps.forEach((rm) => {
+      (rm.topics || []).forEach((t) => {
+        if (t.subtopics && t.subtopics.length > 0) {
+          t.subtopics.forEach((st) => {
+            total++;
+            if (st.status === 'completed' || st.done) completed++;
+          });
+        } else {
+          total++;
+          if (t.status === 'completed' || t.done) completed++;
+        }
+      });
+    });
+    const newProgress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    await updateSemWorkspace(semWsId, {
+      roadmaps: updatedRoadmaps,
+      progress: newProgress
+    });
+
+    if (status === 'completed') {
+      await logProductiveActivity('topic');
     }
   };
 
@@ -3254,6 +3552,11 @@ export const TaskProvider = ({ children }) => {
         touchWorkspace,
         deleteWorkspace,
         toggleSubtopic,
+        updateTopicStatus,
+        semWorkspaces,
+        initSemSubjectWorkspace,
+        updateSemWorkspace,
+        updateSemTopicStatus,
         syncSharedWorkspace,
         verifySharedWorkspace,
         requestCollaboration,

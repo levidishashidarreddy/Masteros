@@ -14,6 +14,7 @@ const OnboardingFlow = React.lazy(() => import('./pages/Onboarding/OnboardingFlo
 const Dashboard = React.lazy(() => import('./pages/Dashboard'));
 const Workspaces = React.lazy(() => import('./pages/Workspaces'));
 const WorkspaceDetail = React.lazy(() => import('./pages/WorkspaceDetail'));
+const SemWorkspace = React.lazy(() => import('./pages/SemWorkspace'));
 const Profile = React.lazy(() => import('./pages/Profile'));
 const Analytics = React.lazy(() => import('./pages/Analytics'));
 const Friends = React.lazy(() => import('./pages/Friends'));
@@ -140,6 +141,9 @@ function AppContent() {
           <Route path="/saved" element={<Navigate to="/gurthu" replace />} />
           <Route path="/workspaces" element={<ProtectedRoute><Workspaces /></ProtectedRoute>} />
           <Route path="/workspaces/:id" element={<ProtectedRoute><WorkspaceDetail /></ProtectedRoute>} />
+          <Route path="/sem" element={<ProtectedRoute><SemWorkspace /></ProtectedRoute>} />
+          <Route path="/sem/:semesterId" element={<ProtectedRoute><SemWorkspace /></ProtectedRoute>} />
+          <Route path="/sem/:semesterId/:subjectId" element={<ProtectedRoute><WorkspaceDetail /></ProtectedRoute>} />
           <Route path="/tasks" element={<ProtectedRoute><Tasks /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
