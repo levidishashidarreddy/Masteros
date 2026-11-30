@@ -4,7 +4,7 @@
  * Source of truth: Official Academic Course Unitization & Syllabus Plans.
  */
 
-export const SYLLABUS_SCHEMA_VERSION = 2;
+export const SYLLABUS_SCHEMA_VERSION = 3;
 
 export const SEMESTER_LIST = [
   { id: 'SEM 1', name: 'Semester 1', short: 'SEM 1' },
@@ -38,27 +38,49 @@ export const SEMESTER_SYLLABUS_DATA = {
           unitNumber: 1,
           title: 'Unit I — Introduction',
           topics: [
-            { id: 'daa-u1-t1', title: 'Algorithmic thinking & motivation with examples' },
-            { id: 'daa-u1-t2', title: 'Reinforcing the concepts of Data Structures with examples' },
-            { id: 'daa-u1-t3', title: 'Complexity analysis of algorithms: big O, omega, and theta notation' },
+            { id: 'daa-u1-t1', title: 'Introduction to algorithms & Algorithmic thinking with examples' },
+            { id: 'daa-u1-t2', title: 'Reinforcing Data Structures concepts with examples' },
+            {
+              id: 'daa-u1-t3',
+              title: 'Complexity analysis of algorithms',
+              subtopics: [
+                { id: 'daa-u1-t3-s1', title: 'Big O notation' },
+                { id: 'daa-u1-t3-s2', title: 'Big Omega (Ω)' },
+                { id: 'daa-u1-t3-s3', title: 'Big Theta (Θ)' }
+              ]
+            },
             { id: 'daa-u1-t4', title: 'Analysis of Sorting and Searching' },
-            { id: 'daa-u1-t5', title: 'Hash table' },
+            { id: 'daa-u1-t5', title: 'Hash Table' },
             { id: 'daa-u1-t6', title: 'Recursive and non-recursive algorithms' }
           ]
         },
         {
           id: 'daa-unit-2',
           unitNumber: 2,
-          title: 'Unit II — General Problem Solving (GPS) techniques',
+          title: 'Unit II — General Problem Solving (GPS) Techniques',
           topics: [
-            { id: 'daa-u2-t1', title: 'Divide and conquer: Merge sort' },
-            { id: 'daa-u2-t2', title: 'Quicksort' },
-            { id: 'daa-u2-t3', title: 'Binary Search Trees (BST)' },
-            { id: 'daa-u2-t4', title: 'Master method for Complexity analysis' },
-            { id: 'daa-u2-t5', title: 'Greedy method: Fractional Knapsack' },
-            { id: 'daa-u2-t6', title: "Minimum spanning trees (Prim's & Kruskal's)" },
-            { id: 'daa-u2-t7', title: "Shortest paths: Dijkstra's algorithm" },
-            { id: 'daa-u2-t8', title: 'Huffman coding' },
+            { id: 'daa-u2-t0', title: 'General Problem Solving (GPS) techniques' },
+            {
+              id: 'daa-u2-t1',
+              title: 'Divide and Conquer',
+              subtopics: [
+                { id: 'daa-u2-t1-s1', title: 'Merge Sort' },
+                { id: 'daa-u2-t1-s2', title: 'Quick Sort' }
+              ]
+            },
+            { id: 'daa-u2-t3', title: 'Binary Search Tree (BST)' },
+            { id: 'daa-u2-t4', title: 'Master Method for Complexity Analysis' },
+            { id: 'daa-u2-t5', title: 'Greedy Method: Fractional Knapsack' },
+            {
+              id: 'daa-u2-t6',
+              title: 'Minimum Spanning Trees',
+              subtopics: [
+                { id: 'daa-u2-t6-s1', title: "Prim's Algorithm" },
+                { id: 'daa-u2-t6-s2', title: "Kruskal's Algorithm" }
+              ]
+            },
+            { id: 'daa-u2-t7', title: "Shortest Paths: Dijkstra's Algorithm" },
+            { id: 'daa-u2-t8', title: 'Huffman Coding' },
             { id: 'daa-u2-t9', title: 'Dynamic Programming: 0/1 Knapsack' },
             { id: 'daa-u2-t10', title: 'All-to-all shortest paths' }
           ]
@@ -66,44 +88,63 @@ export const SEMESTER_SYLLABUS_DATA = {
         {
           id: 'daa-unit-3',
           unitNumber: 3,
-          title: 'Unit III — Search techniques and Randomised algorithms',
+          title: 'Unit III — Search Techniques and Randomized Algorithms',
           topics: [
-            { id: 'daa-u3-t1', title: 'BFS & DFS' },
-            { id: 'daa-u3-t2', title: 'Backtracking' },
-            { id: 'daa-u3-t3', title: "8-Queen's problem" },
-            { id: 'daa-u3-t4', title: "Knight's tour" },
-            { id: 'daa-u3-t5', title: 'Travelling Salesman Problem (TSP)' },
-            { id: 'daa-u3-t6', title: 'Branch-and-bound: 16-puzzle problem' },
-            { id: 'daa-u3-t7', title: 'Travelling Salesperson Subpath (TSSP)' },
-            { id: 'daa-u3-t8', title: 'Randomized algorithms: Playing Cards' }
+            { id: 'daa-u3-t1', title: 'BFS (Breadth First Search)' },
+            { id: 'daa-u3-t2', title: 'DFS (Depth First Search)' },
+            { id: 'daa-u3-t3', title: 'Backtracking' },
+            { id: 'daa-u3-t4', title: '8-Queens Problem' },
+            { id: 'daa-u3-t5', title: "Knight's Tour" },
+            { id: 'daa-u3-t6', title: 'Travelling Salesman Problem (TSP)' },
+            { id: 'daa-u3-t7', title: 'Branch-and-Bound: 16-Puzzle Problem' },
+            { id: 'daa-u3-t8', title: 'Travelling Salesperson Subpath (TSSP)' },
+            { id: 'daa-u3-t9', title: 'Randomized Algorithms: Playing Cards' }
           ]
         },
         {
           id: 'daa-unit-4',
           unitNumber: 4,
-          title: 'Unit IV — Pattern matching and Amortized analysis',
+          title: 'Unit IV — Pattern Matching and Amortized Analysis',
           topics: [
-            { id: 'daa-u4-t1', title: 'Pattern matching: Brute-force' },
-            { id: 'daa-u4-t2', title: 'Pattern matching: Boyer Moore' },
-            { id: 'daa-u4-t3', title: 'Pattern matching: KMP algorithm' },
-            { id: 'daa-u4-t4', title: 'Algorithm analysis: Probabilistic Analysis' },
-            { id: 'daa-u4-t5', title: 'Amortized analysis' },
-            { id: 'daa-u4-t6', title: 'Competitive analysis' }
+            {
+              id: 'daa-u4-t1',
+              title: 'Pattern Matching Algorithms',
+              subtopics: [
+                { id: 'daa-u4-t1-s1', title: 'Brute Force' },
+                { id: 'daa-u4-t1-s2', title: 'Boyer–Moore' },
+                { id: 'daa-u4-t1-s3', title: 'KMP (Knuth–Morris–Pratt)' }
+              ]
+            },
+            { id: 'daa-u4-t2', title: 'Algorithm Analysis: Probabilistic Analysis' },
+            { id: 'daa-u4-t3', title: 'Amortized Analysis' },
+            { id: 'daa-u4-t4', title: 'Competitive Analysis' }
           ]
         },
         {
           id: 'daa-unit-5',
           unitNumber: 5,
-          title: 'Unit V — NP problems',
+          title: 'Unit V — NP Problems',
           topics: [
-            { id: 'daa-u5-t1', title: 'Non-polynomial complexity: examples and analysis' },
-            { id: 'daa-u5-t2', title: 'Vertex cover' },
-            { id: 'daa-u5-t3', title: 'Set cover' },
+            {
+              id: 'daa-u5-t1',
+              title: 'Non-polynomial complexity',
+              subtopics: [
+                { id: 'daa-u5-t1-s1', title: 'Examples' },
+                { id: 'daa-u5-t1-s2', title: 'Analysis' }
+              ]
+            },
+            { id: 'daa-u5-t2', title: 'Vertex Cover' },
+            { id: 'daa-u5-t3', title: 'Set Cover' },
             { id: 'daa-u5-t4', title: 'Travelling Salesman Problem (TSP) in NP' },
             { id: 'daa-u5-t5', title: '3-SAT' },
-            { id: 'daa-u5-t6', title: 'Approximation Algorithms: Vertex cover' },
-            { id: 'daa-u5-t7', title: 'Approximation Algorithms: TSP' },
-            { id: 'daa-u5-t8', title: 'Approximation Algorithms: Set cover' }
+            {
+              id: 'daa-u5-t6',
+              title: 'Approximation Algorithms',
+              subtopics: [
+                { id: 'daa-u5-t6-s1', title: 'Vertex Cover Approximation' },
+                { id: 'daa-u5-t6-s2', title: 'TSP & Set Cover Approximation' }
+              ]
+            }
           ]
         }
       ]
@@ -125,65 +166,71 @@ export const SEMESTER_SYLLABUS_DATA = {
         {
           id: 'de-unit-1',
           unitNumber: 1,
-          title: 'Unit 1 — Digital Fundamentals',
+          title: 'Unit I — Digital Fundamentals',
           topics: [
-            { id: 'de-u1-t1', title: 'Number Systems and conversions' },
-            { id: 'de-u1-t2', title: 'Logic gates' },
-            { id: 'de-u1-t3', title: 'Introduction to Boolean algebra' },
-            { id: 'de-u1-t4', title: 'Minterms and maxterms, sum of products (SOP) and product of sums (POS)' },
-            { id: 'de-u1-t5', title: '4 and 5 variable K-maps' },
-            { id: 'de-u1-t6', title: "1's and 2's complements" },
-            { id: 'de-u1-t7', title: 'Codes – Binary, BCD, Excess 3, Gray, Alphanumeric codes' }
+            { id: 'de-u1-t1', title: 'Number Systems and Conversions' },
+            { id: 'de-u1-t2', title: 'Logic Gates' },
+            { id: 'de-u1-t3', title: 'Boolean Algebra' },
+            { id: 'de-u1-t4', title: 'Minterms and Maxterms' },
+            { id: 'de-u1-t5', title: 'SOP and POS' },
+            { id: 'de-u1-t6', title: '4-variable and 5-variable K-maps' },
+            { id: 'de-u1-t7', title: "1's and 2's Complements" },
+            { id: 'de-u1-t8', title: 'Binary, BCD, Excess-3, Gray and Alphanumeric Codes' }
           ]
         },
         {
           id: 'de-unit-2',
           unitNumber: 2,
-          title: 'Unit 2 — Combinational Circuit Design',
+          title: 'Unit II — Combinational Circuit Design',
           topics: [
-            { id: 'de-u2-t1', title: 'Half and Full Adder' },
+            { id: 'de-u2-t1', title: 'Half and Full Adders' },
             { id: 'de-u2-t2', title: 'Binary Parallel Adder' },
-            { id: 'de-u2-t3', title: '4-bit Adder and Subtractor, Adder Subtractor composite unit' },
-            { id: 'de-u2-t4', title: 'Carry look ahead adder' },
+            { id: 'de-u2-t3', title: '4-bit Adder and Subtractor' },
+            { id: 'de-u2-t4', title: 'Carry Look Ahead Adder' },
             { id: 'de-u2-t5', title: 'BCD Adder' },
-            { id: 'de-u2-t6', title: 'Multiplexer, Demultiplexer' },
-            { id: 'de-u2-t7', title: 'Magnitude Comparator (1-bit, 2-bit, 4-bit)' },
-            { id: 'de-u2-t8', title: 'Decoder' },
-            { id: 'de-u2-t9', title: 'Encoder, Priority Encoder' }
+            { id: 'de-u2-t6', title: 'Multiplexer and Demultiplexer' },
+            { id: 'de-u2-t7', title: 'Magnitude Comparator' },
+            { id: 'de-u2-t8', title: 'Decoder, Encoder, Priority Encoder' }
           ]
         },
         {
           id: 'de-unit-3',
           unitNumber: 3,
-          title: 'Unit 3 — Synchronous Sequential Circuits',
+          title: 'Unit III — Synchronous Sequential Circuits',
           topics: [
             { id: 'de-u3-t1', title: 'Introduction to sequential circuits' },
-            { id: 'de-u3-t2', title: 'Memory elements: Latches and Flipflops' },
-            { id: 'de-u3-t3', title: 'Classification of flipflop - Conversion' },
-            { id: 'de-u3-t4', title: 'Analysis of clocked sequential circuits Circuit' }
+            { id: 'de-u3-t2', title: 'Memory elements: Latches and Flip-flops' },
+            { id: 'de-u3-t3', title: 'Classification of flip-flops' },
+            { id: 'de-u3-t4', title: 'Flip-flop conversion' },
+            { id: 'de-u3-t5', title: 'Analysis of clocked sequential circuits' }
           ]
         },
         {
           id: 'de-unit-4',
           unitNumber: 4,
-          title: 'Unit 4 — Registers and Counters',
+          title: 'Unit IV — Registers and Counters',
           topics: [
-            { id: 'de-u4-t1', title: 'Registers, Shift Registers, Universal shift register' },
-            { id: 'de-u4-t2', title: 'Counters: Ripple counters' },
-            { id: 'de-u4-t3', title: 'Synchronous counters: Binary counters, Up-down counter, BCD counter' },
-            { id: 'de-u4-t4', title: 'Other counters: Ring counter, Johnson counter' }
+            { id: 'de-u4-t1', title: 'Registers and Shift Registers' },
+            { id: 'de-u4-t2', title: 'Universal Shift Register' },
+            { id: 'de-u4-t3', title: 'Ripple Counters' },
+            { id: 'de-u4-t4', title: 'Synchronous Binary Counters' },
+            { id: 'de-u4-t5', title: 'Up-Down Counters' },
+            { id: 'de-u4-t6', title: 'BCD Counters' },
+            { id: 'de-u4-t7', title: 'Ring and Johnson Counters' }
           ]
         },
         {
           id: 'de-unit-5',
           unitNumber: 5,
-          title: 'Unit 5 — Memory Devices',
+          title: 'Unit V — Memory Devices',
           topics: [
-            { id: 'de-u5-t1', title: 'Classification of memories – ROM, ROM organization (PROM, EPROM, EEPROM, EAPROM)' },
-            { id: 'de-u5-t2', title: 'RAM – RAM organization, Write operation & Read operation' },
-            { id: 'de-u5-t3', title: 'Programmable Logic Devices: PLA & PAL' },
-            { id: 'de-u5-t4', title: 'Field Programmable Gate Arrays (FPGA)' },
-            { id: 'de-u5-t5', title: 'Implementation of combinational logic circuits using ROM, PLA, PAL' }
+            { id: 'de-u5-t1', title: 'Classification of Memories' },
+            { id: 'de-u5-t2', title: 'ROM and ROM Organization' },
+            { id: 'de-u5-t3', title: 'PROM, EPROM, EEPROM' },
+            { id: 'de-u5-t4', title: 'RAM and RAM Organization' },
+            { id: 'de-u5-t5', title: 'Read and Write Operations' },
+            { id: 'de-u5-t6', title: 'PLA, PAL, FPGA' },
+            { id: 'de-u5-t7', title: 'Implementation of combinational circuits using ROM, PLA, PAL' }
           ]
         }
       ]
@@ -205,73 +252,76 @@ export const SEMESTER_SYLLABUS_DATA = {
         {
           id: 'cpp-unit-1',
           unitNumber: 1,
-          title: 'Unit 1 — INTRODUCTION',
+          title: 'Unit 1 — Introduction & C++ Basics',
           topics: [
-            { id: 'cpp-u1-t1', title: 'Object-Oriented World View: Agents, Communities, Messages, Classes & Objects' },
-            { id: 'cpp-u1-t2', title: 'OOP principles' },
-            { id: 'cpp-u1-t3', title: 'C++ Basics: data types, variables, constants, type conversion, operators' },
-            { id: 'cpp-u1-t4', title: 'Decision making and looping constructs' },
-            { id: 'cpp-u1-t5', title: 'Arrays and strings' },
-            { id: 'cpp-u1-t6', title: 'Pointers' },
-            { id: 'cpp-u1-t7', title: 'Functions, passing arguments, returning values, Reference Arguments' },
-            { id: 'cpp-u1-t8', title: 'Storage Classes' },
-            { id: 'cpp-u1-t9', title: 'Dynamic memory management in C++' }
+            { id: 'cpp-u1-t1', title: 'Object-Oriented World View (Agents, Communities, Messages)' },
+            { id: 'cpp-u1-t2', title: 'OOP Principles (Encapsulation, Abstraction, Inheritance, Polymorphism)' },
+            { id: 'cpp-u1-t3', title: 'C++ Basic Program Construction' },
+            { id: 'cpp-u1-t4', title: 'Data Types, Variables & Constants' },
+            { id: 'cpp-u1-t5', title: 'Type Conversion & Operators' },
+            { id: 'cpp-u1-t6', title: 'Decision Making & Looping Constructs' },
+            { id: 'cpp-u1-t7', title: 'Arrays & Strings' },
+            { id: 'cpp-u1-t8', title: 'Pointers' },
+            { id: 'cpp-u1-t9', title: 'Functions, Passing Arguments & Returning Values' },
+            { id: 'cpp-u1-t10', title: 'Reference Arguments' },
+            { id: 'cpp-u1-t11', title: 'Storage Classes (auto, static, extern, register)' },
+            { id: 'cpp-u1-t12', title: 'Dynamic Memory Management in C++ (new & delete)' }
           ]
         },
         {
           id: 'cpp-unit-2',
           unitNumber: 2,
-          title: 'Unit 2 — FEATURES OF OBJECT-ORIENTED PROGRAMMING',
+          title: 'Unit 2 — Features of Object-Oriented Programming',
           topics: [
-            { id: 'cpp-u2-t1', title: 'Concept of classes and objects with real world examples' },
-            { id: 'cpp-u2-t2', title: 'Encapsulation, data hiding using storage classifier' },
-            { id: 'cpp-u2-t3', title: 'Object creation, defining member functions, calling Member functions, method with object parameters.' },
-            { id: 'cpp-u2-t4', title: 'Inline functions' },
-            { id: 'cpp-u2-t5', title: 'Friend functions' },
-            { id: 'cpp-u2-t6', title: 'Constructors and destructors' },
-            { id: 'cpp-u2-t7', title: 'Methods, Method calling, Method with object parameters' },
-            { id: 'cpp-u2-t8', title: 'Summary, Putting it all together with hands-on' }
+            { id: 'cpp-u2-t1', title: 'Classes and Objects with Real-World Examples' },
+            { id: 'cpp-u2-t2', title: 'Encapsulation & Data Hiding (public, private, protected)' },
+            { id: 'cpp-u2-t3', title: 'Object Creation & Member Functions' },
+            { id: 'cpp-u2-t4', title: 'Methods with Object Parameters' },
+            { id: 'cpp-u2-t5', title: 'Inline Functions' },
+            { id: 'cpp-u2-t6', title: 'Friend Functions' },
+            { id: 'cpp-u2-t7', title: 'Constructors & Destructors' }
           ]
         },
         {
           id: 'cpp-unit-3',
           unitNumber: 3,
-          title: 'Unit 3 — POLYMORPHISM',
+          title: 'Unit 3 — Polymorphism & Overloading',
           topics: [
-            { id: 'cpp-u3-t1', title: 'Concept of Polymorphism, Types of polymorphism, Use- cases' },
-            { id: 'cpp-u3-t2', title: 'Function overloading and its advantages' },
-            { id: 'cpp-u3-t3', title: 'Operator overloading' },
-            { id: 'cpp-u3-t4', title: 'Overloading unary operations' },
-            { id: 'cpp-u3-t5', title: 'Overloading binary operators' },
-            { id: 'cpp-u3-t6', title: 'Data Conversion' },
-            { id: 'cpp-u3-t7', title: 'Pitfalls of operators overloading and conversions' }
+            { id: 'cpp-u3-t1', title: 'Concept & Types of Polymorphism' },
+            { id: 'cpp-u3-t2', title: 'Function Overloading and Advantages' },
+            { id: 'cpp-u3-t3', title: 'Operator Overloading' },
+            { id: 'cpp-u3-t4', title: 'Overloading Unary Operators' },
+            { id: 'cpp-u3-t5', title: 'Overloading Binary Operators' },
+            { id: 'cpp-u3-t6', title: 'Data Conversion (Basic ↔ Class, Class ↔ Class)' },
+            { id: 'cpp-u3-t7', title: 'Pitfalls of Operator Overloading & Conversions' }
           ]
         },
         {
           id: 'cpp-unit-4',
           unitNumber: 4,
-          title: 'Unit 4 — INHERITANCE',
+          title: 'Unit 4 — Inheritance & Virtual Functions',
           topics: [
-            { id: 'cpp-u4-t1', title: 'Inheritance in real world, definition and applications' },
+            { id: 'cpp-u4-t1', title: 'Inheritance Definition & Applications' },
             { id: 'cpp-u4-t2', title: 'Derived and Base Classes' },
-            { id: 'cpp-u4-t3', title: 'Derived class constructor, Overriding member functions' },
-            { id: 'cpp-u4-t4', title: 'Abstract classes' },
-            { id: 'cpp-u4-t5', title: 'Inheritance and graphics shapes' },
-            { id: 'cpp-u4-t6', title: 'Public and private inheritance, Types of Inheritance' },
-            { id: 'cpp-u4-t7', title: 'Multiple Inheritance, Ambiguity in Multiple Inheritance with Example' }
+            { id: 'cpp-u4-t3', title: 'Derived Class Constructors & Overriding Member Functions' },
+            { id: 'cpp-u4-t4', title: 'Abstract Classes & Virtual Functions' },
+            { id: 'cpp-u4-t5', title: 'Public, Protected & Private Inheritance' },
+            { id: 'cpp-u4-t6', title: 'Types of Inheritance (Single, Multilevel, Hierarchical)' },
+            { id: 'cpp-u4-t7', title: 'Multiple Inheritance & Ambiguity Resolution' }
           ]
         },
         {
           id: 'cpp-unit-5',
           unitNumber: 5,
-          title: 'Unit 5 — TEMPLATES AND EXCEPTIONS',
+          title: 'Unit 5 — Templates, Exceptions & STL',
           topics: [
-            { id: 'cpp-u5-t1', title: 'Templates: Function templates' },
-            { id: 'cpp-u5-t2', title: 'Class templates' },
-            { id: 'cpp-u5-t3', title: 'Exceptions: Need of Exceptions, keywords, Simple and Multiple Exceptions' },
-            { id: 'cpp-u5-t4', title: 'Re-throwing Exception and Exception Specifications, Custom Exception.' },
-            { id: 'cpp-u5-t5', title: 'Standard Template Library: Containers, Algorithms, iterators - potential problems with STL' },
-            { id: 'cpp-u5-t6', title: 'File handling-Open file, reading and writing data into file (fstream, ifstream, ofstream, close())' }
+            { id: 'cpp-u5-t1', title: 'Function Templates' },
+            { id: 'cpp-u5-t2', title: 'Class Templates' },
+            { id: 'cpp-u5-t3', title: 'Exception Handling Fundamentals & Keywords' },
+            { id: 'cpp-u5-t4', title: 'Simple and Multiple Exceptions' },
+            { id: 'cpp-u5-t5', title: 'Re-throwing & Custom Exceptions' },
+            { id: 'cpp-u5-t6', title: 'Standard Template Library (STL): Containers, Algorithms & Iterators' },
+            { id: 'cpp-u5-t7', title: 'File Handling (fstream, ifstream, ofstream, close())' }
           ]
         }
       ]
@@ -371,63 +421,129 @@ export const SEMESTER_SYLLABUS_DATA = {
         {
           id: 'java-unit-1',
           unitNumber: 1,
-          title: 'UNIT I: Overview of Java and Inheritance',
+          title: 'UNIT 1 — Overview of Java & Inheritance',
           topics: [
-            { id: 'java-u1-t1', title: 'Java Overview: Data types, Variables, Arrays, Operators & Control statements' },
-            { id: 'java-u1-t2', title: 'Classes, Objects, Constructors & Methods' },
-            { id: 'java-u1-t3', title: 'this reference, static keyword, and final keyword' },
-            { id: 'java-u1-t4', title: 'Inheritance: Concept, Member access & Multilevel hierarchy (super, final)' },
-            { id: 'java-u1-t5', title: 'Abstract Class' },
-            { id: 'java-u1-t6', title: 'Interface' },
-            { id: 'java-u1-t7', title: 'Packages & Access specifiers' }
+            { id: 'java-u1-t1', title: 'Java Overview' },
+            { id: 'java-u1-t2', title: 'Data Types, Variables & Arrays' },
+            { id: 'java-u1-t3', title: 'Operators & Expressions' },
+            { id: 'java-u1-t4', title: 'Control Statements' },
+            { id: 'java-u1-t5', title: 'Classes & Objects' },
+            { id: 'java-u1-t6', title: 'Constructors' },
+            { id: 'java-u1-t7', title: 'Methods' },
+            { id: 'java-u1-t8', title: 'this Reference' },
+            { id: 'java-u1-t9', title: 'static Keyword' },
+            { id: 'java-u1-t10', title: 'final Keyword' },
+            { id: 'java-u1-t11', title: 'Inheritance Concept' },
+            { id: 'java-u1-t12', title: 'Member Access in Inheritance' },
+            { id: 'java-u1-t13', title: 'Abstract Classes' },
+            { id: 'java-u1-t14', title: 'Interfaces' },
+            { id: 'java-u1-t15', title: 'Multilevel Inheritance' },
+            { id: 'java-u1-t16', title: 'super Keyword and Its Uses' },
+            { id: 'java-u1-t17', title: 'final with Inheritance' },
+            { id: 'java-u1-t18', title: 'Packages & Access Specifiers' }
           ]
         },
         {
           id: 'java-unit-2',
           unitNumber: 2,
-          title: 'UNIT II: Polymorphism and Exception handling',
+          title: 'UNIT 2 — Polymorphism & Exception Handling',
           topics: [
-            { id: 'java-u2-t1', title: 'Compile-time Polymorphism: Method & Constructor overloading' },
-            { id: 'java-u2-t2', title: 'Runtime Polymorphism: Method overriding & Dynamic method dispatch' },
-            { id: 'java-u2-t3', title: 'Exception Handling: Fundamentals, Uncaught exceptions, try & multiple catch' },
-            { id: 'java-u2-t4', title: 'Exception Hierarchy: Object class, Built-in & User-defined exceptions' },
-            { id: 'java-u2-t5', title: 'Nested try, throw, throws, and finally' }
+            { id: 'java-u2-t1', title: 'Polymorphism Overview' },
+            { id: 'java-u2-t2', title: 'Compile-Time Polymorphism' },
+            { id: 'java-u2-t3', title: 'Method Overloading' },
+            { id: 'java-u2-t4', title: 'Constructor Overloading' },
+            { id: 'java-u2-t5', title: 'Runtime Polymorphism' },
+            { id: 'java-u2-t6', title: 'Method Overriding' },
+            { id: 'java-u2-t7', title: 'Dynamic Method Dispatch' },
+            { id: 'java-u2-t8', title: 'Exception Handling Fundamentals' },
+            { id: 'java-u2-t9', title: 'Uncaught Exceptions' },
+            { id: 'java-u2-t10', title: 'try & catch' },
+            { id: 'java-u2-t11', title: 'Multiple Catch Blocks' },
+            { id: 'java-u2-t12', title: 'Object Class' },
+            { id: 'java-u2-t13', title: 'Exception Class Hierarchy' },
+            { id: 'java-u2-t14', title: 'Built-in Exceptions' },
+            { id: 'java-u2-t15', title: 'User-Defined Exceptions' },
+            { id: 'java-u2-t16', title: 'Nested Try Statements' },
+            { id: 'java-u2-t17', title: 'throw & throws' },
+            { id: 'java-u2-t18', title: 'finally' }
           ]
         },
         {
           id: 'java-unit-3',
           unitNumber: 3,
-          title: 'UNIT III: Multithreading and Event Handling',
+          title: 'UNIT 3 — Multithreading & Event Handling',
           topics: [
-            { id: 'java-u3-t1', title: 'Multithreading: Thread model, Thread life cycle, Thread class & Runnable' },
-            { id: 'java-u3-t2', title: 'Thread priorities, Synchronization & Inter-thread communication' },
-            { id: 'java-u3-t3', title: 'Input/Output: Stream classes, Byte Streams (InputStream, OutputStream, FileInputStream)' },
-            { id: 'java-u3-t4', title: 'Event Handling: Delegation Event Model, Event classes & KeyEvent' },
-            { id: 'java-u3-t5', title: 'Event Listener Interfaces (AWT) & Adapter Classes' }
+            { id: 'java-u3-t1', title: 'Java Thread Model' },
+            { id: 'java-u3-t2', title: 'Thread Life Cycle' },
+            { id: 'java-u3-t3', title: 'Creating Threads Using Thread Class' },
+            { id: 'java-u3-t4', title: 'Creating Threads Using Runnable Interface' },
+            { id: 'java-u3-t5', title: 'Thread Priorities' },
+            { id: 'java-u3-t6', title: 'Synchronization' },
+            { id: 'java-u3-t7', title: 'Inter-Thread Communication' },
+            { id: 'java-u3-t8', title: 'I/O Stream Classes' },
+            { id: 'java-u3-t9', title: 'Byte Streams' },
+            { id: 'java-u3-t10', title: 'InputStream & OutputStream' },
+            { id: 'java-u3-t11', title: 'FileInputStream' },
+            { id: 'java-u3-t12', title: 'Delegation Event Model' },
+            { id: 'java-u3-t13', title: 'Event Classes' },
+            { id: 'java-u3-t14', title: 'KeyEvent Class' },
+            { id: 'java-u3-t15', title: 'Event Listener Interfaces' },
+            { id: 'java-u3-t16', title: 'Event Handling Using AWT' },
+            { id: 'java-u3-t17', title: 'Adapter Classes' }
           ]
         },
         {
           id: 'java-unit-4',
           unitNumber: 4,
-          title: 'UNIT IV: JDBC and Collections',
+          title: 'UNIT 4 — JDBC & Collections',
           topics: [
-            { id: 'java-u4-t1', title: 'JDBC connectivity with SQLite: Database & Table creation' },
-            { id: 'java-u4-t2', title: 'JDBC CRUD Operations (Create, Update, Delete, Retrieve)' },
-            { id: 'java-u4-t3', title: 'Collections Overview & Interfaces (List, Set, Map)' },
-            { id: 'java-u4-t4', title: 'List Classes: ArrayList, LinkedList, Vector' },
-            { id: 'java-u4-t5', title: 'Set & Map Classes: HashSet, TreeSet, HashTable, HashMap & Iterator' }
+            { id: 'java-u4-t1', title: 'JDBC Introduction & Connectivity' },
+            { id: 'java-u4-t2', title: 'SQLite Database' },
+            { id: 'java-u4-t3', title: 'Database Creation' },
+            { id: 'java-u4-t4', title: 'Connecting Java to Database' },
+            { id: 'java-u4-t5', title: 'Table Creation' },
+            { id: 'java-u4-t6', title: 'Insert / Create Operations' },
+            { id: 'java-u4-t7', title: 'Update Operations' },
+            { id: 'java-u4-t8', title: 'Delete Operations' },
+            { id: 'java-u4-t9', title: 'Retrieve / Select Operations' },
+            { id: 'java-u4-t10', title: 'Collections Overview' },
+            { id: 'java-u4-t11', title: 'Collection Interfaces' },
+            { id: 'java-u4-t12', title: 'List, Set & Map' },
+            { id: 'java-u4-t13', title: 'ArrayList' },
+            { id: 'java-u4-t14', title: 'LinkedList' },
+            { id: 'java-u4-t15', title: 'Vector' },
+            { id: 'java-u4-t16', title: 'HashSet' },
+            { id: 'java-u4-t17', title: 'TreeSet' },
+            { id: 'java-u4-t18', title: 'Hashtable' },
+            { id: 'java-u4-t19', title: 'HashMap' },
+            { id: 'java-u4-t20', title: 'Iterator' }
           ]
         },
         {
           id: 'java-unit-5',
           unitNumber: 5,
-          title: 'UNIT V: Generic Classes and Advanced GUI Programming with JavaFX',
+          title: 'UNIT 5 — Generics & Advanced GUI Programming with JavaFX',
           topics: [
-            { id: 'java-u5-t1', title: 'Generic Classes & Two-Parameter Generics' },
-            { id: 'java-u5-t2', title: 'Wildcard Arguments, Generic Methods, Interfaces & Hierarchies' },
-            { id: 'java-u5-t3', title: 'JavaFX Basic Concept: Application Skeleton & Simple Control' },
-            { id: 'java-u5-t4', title: 'JavaFX Controls: RadioButton, ListView, ComboBox, TextField, TreeView' },
-            { id: 'java-u5-t5', title: 'JavaFX Effects, Transforms, MenuBar, Menu, MenuItem & Toolbar' }
+            { id: 'java-u5-t1', title: 'Introduction to Generic Classes' },
+            { id: 'java-u5-t2', title: 'Generic Class with Two Type Parameters' },
+            { id: 'java-u5-t3', title: 'General Form of Generic Class' },
+            { id: 'java-u5-t4', title: 'Wildcard Arguments' },
+            { id: 'java-u5-t5', title: 'Generic Methods' },
+            { id: 'java-u5-t6', title: 'Generic Interfaces' },
+            { id: 'java-u5-t7', title: 'Generic Class Hierarchies' },
+            { id: 'java-u5-t8', title: 'JavaFX Basic Concepts' },
+            { id: 'java-u5-t9', title: 'JavaFX Application Skeleton' },
+            { id: 'java-u5-t10', title: 'Simple JavaFX Controls' },
+            { id: 'java-u5-t11', title: 'RadioButton' },
+            { id: 'java-u5-t12', title: 'ListView' },
+            { id: 'java-u5-t13', title: 'ComboBox' },
+            { id: 'java-u5-t14', title: 'TextField' },
+            { id: 'java-u5-t15', title: 'TreeView' },
+            { id: 'java-u5-t16', title: 'Effects & Transforms' },
+            { id: 'java-u5-t17', title: 'JavaFX Menus' },
+            { id: 'java-u5-t18', title: 'MenuBar, Menu & MenuItem' },
+            { id: 'java-u5-t19', title: 'Image MenuItem' },
+            { id: 'java-u5-t20', title: 'Menus & Toolbars' }
           ]
         }
       ]
