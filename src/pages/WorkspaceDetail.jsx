@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useRef, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useEffect, useContext, useRef, useLayoutEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
@@ -548,6 +548,51 @@ const WorkspaceDetail = () => {
     setToast({ message, type });
   };
 
+  // Check if Semester Academic Workspace (safe when ws is undefined)
+  const isSemesterWorkspace = Boolean(
+    ws && (ws.workspaceType === 'semester' || ws.category === 'Semester' || ws.semester)
+  );
+
+  const academicResourceKey = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return null;
+    const lower = `${ws.technology || ''} ${ws.title || ''} ${ws.subjectCode || ''}`.toLowerCase();
+    if (lower.includes('java')) return 'java';
+    if (lower.includes('daa') || lower.includes('algorithm')) return 'daa';
+    if (lower.includes('digital electronics') || /\bde\b/.test(lower) || lower.includes('electronic')) return 'de';
+    if (lower.includes('c++') || lower.includes('cpp')) return 'cpp';
+    if (lower.includes('discrete') || /\bdm\b/.test(lower)) return 'dm';
+    if (lower.includes('aptitude') || lower.includes('reasoning')) return 'aptitude';
+    return null;
+  }, [isSemesterWorkspace, ws]);
+
+  // Semester Academic Metrics & Sibling Workspaces
+  const semesterMetrics = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return null;
+    return calculateSemesterMetrics(ws.roadmaps || []);
+  }, [ws, isSemesterWorkspace]);
+
+  const siblingSemesterWorkspaces = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return [];
+    const targetSem = ws.semester || (ws.tag && ws.tag.includes('SEM') ? ws.tag.match(/SEM \d/)?.[0] : null) || 'SEM 3';
+    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
+    return sourceList.filter(w => (
+      w.id !== ws.id &&
+      (w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem)))
+    ));
+  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
+
+  const overallSemesterProgress = useMemo(() => {
+    if (!ws || !isSemesterWorkspace) return ws?.progress || 0;
+    const targetSem = ws.semester || 'SEM 3';
+    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
+    const allSemWorkspaces = sourceList.filter(w => (
+      w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem))
+    ));
+    if (allSemWorkspaces.length === 0) return ws?.progress || 0;
+    const totalProg = allSemWorkspaces.reduce((acc, w) => acc + (w.progress || 0), 0);
+    return Math.round(totalProg / allSemWorkspaces.length);
+  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
+
   if (!ws) {
     return (
       <div className="flex min-h-screen bg-background text-on-surface select-none">
@@ -570,12 +615,6 @@ const WorkspaceDetail = () => {
     ws.title.toLowerCase().includes('fitness') || 
     ws.title.toLowerCase().includes('gym');
 
-  // Check if Semester Academic Workspace
-  const isSemesterWorkspace = 
-    ws.workspaceType === 'semester' || 
-    ws.category === 'Semester' || 
-    Boolean(ws.semester);
-
   // Check if DSA category or title (guarded so semester workspaces use their own syllabus)
   const isDSAWorkspace = 
     !isSemesterWorkspace && (
@@ -587,49 +626,9 @@ const WorkspaceDetail = () => {
     );
 
   const isWorkspaceOwner = !ws.ownerId || ws.ownerId === currentUser?.uid;
-
-  const academicResourceKey = useMemo(() => {
-    if (!isSemesterWorkspace) return null;
-    const lower = `${ws.technology || ''} ${ws.title || ''} ${ws.subjectCode || ''}`.toLowerCase();
-    if (lower.includes('java')) return 'java';
-    if (lower.includes('daa') || lower.includes('algorithm')) return 'daa';
-    if (lower.includes('digital electronics') || /\bde\b/.test(lower) || lower.includes('electronic')) return 'de';
-    if (lower.includes('c++') || lower.includes('cpp')) return 'cpp';
-    if (lower.includes('discrete') || /\bdm\b/.test(lower)) return 'dm';
-    if (lower.includes('aptitude') || lower.includes('reasoning')) return 'aptitude';
-    return null;
-  }, [isSemesterWorkspace, ws]);
   const ownerUser = allUsers.find(u => u.uid === ws.ownerId);
   const ownerName = ownerUser ? (ownerUser.fullName || ownerUser.username) : 'Owner';
   const langTheme = detectLangTheme(ws);
-
-  // Semester Academic Metrics & Sibling Workspaces
-  const semesterMetrics = useMemo(() => {
-    if (!ws || !isSemesterWorkspace) return null;
-    return calculateSemesterMetrics(ws.roadmaps || []);
-  }, [ws, isSemesterWorkspace]);
-
-  const siblingSemesterWorkspaces = useMemo(() => {
-    if (!ws || !isSemesterWorkspace) return [];
-    const targetSem = ws.semester || (ws.tag && ws.tag.includes('SEM') ? ws.tag.match(/SEM \d/)?.[0] : null) || 'SEM 3';
-    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
-    return sourceList.filter(w => (
-      w.id !== ws.id &&
-      (w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem)))
-    ));
-  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
-
-  const overallSemesterProgress = useMemo(() => {
-    if (!isSemesterWorkspace) return ws?.progress || 0;
-    const targetSem = ws.semester || 'SEM 3';
-    const sourceList = isSemRoute ? (semWorkspaces || []) : (workspaces || []);
-    const allSemWorkspaces = sourceList.filter(w => (
-      w.semester === targetSem || w.category === 'Semester' || (w.tag && w.tag.includes(targetSem))
-    ));
-    if (allSemWorkspaces.length === 0) return ws?.progress || 0;
-    const totalProg = allSemWorkspaces.reduce((acc, w) => acc + (w.progress || 0), 0);
-    return Math.round(totalProg / allSemWorkspaces.length);
-  }, [workspaces, semWorkspaces, isSemRoute, ws, isSemesterWorkspace]);
 
   // Construct collabList from ws.collaborators array
   const collabList = [
