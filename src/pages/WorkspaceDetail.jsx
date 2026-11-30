@@ -552,6 +552,23 @@ const WorkspaceDetail = () => {
     }
   }, [ws, updateWorkspace]);
 
+  // Remove legacy Lab Experiment topics from cached Digital Electronics (DE) roadmaps
+  useEffect(() => {
+    if (!ws) return;
+    const isDeWs = ws.subjectId === 'de' || ws.subjectCode === 'DE';
+    if (!isDeWs || !Array.isArray(ws.roadmaps)) return;
+    const hasLab = ws.roadmaps.some(rm =>
+      (rm.topics || []).some(t => /^Lab Experiment\s*\d+/i.test(t.title || ''))
+    );
+    if (hasLab) {
+      const cleanedRoadmaps = ws.roadmaps.map(rm => ({
+        ...rm,
+        topics: (rm.topics || []).filter(t => !/^Lab Experiment\s*\d+/i.test(t.title || ''))
+      }));
+      updateWorkspace(ws.id, { roadmaps: cleanedRoadmaps });
+    }
+  }, [ws, updateWorkspace]);
+
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
   };

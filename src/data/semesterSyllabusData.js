@@ -124,9 +124,7 @@ export const SEMESTER_SYLLABUS_DATA = {
             { id: 'de-u1-t1', title: 'Number Systems and conversions, logic gates, introduction to Boolean algebra, minterms and maxterms, sum of products and product of sums' },
             { id: 'de-u1-t2', title: '4 and 5 variable K-maps' },
             { id: 'de-u1-t3', title: "1's and 2's complements" },
-            { id: 'de-u1-t4', title: 'Codes – Binary, BCD, Excess 3, Gray, Alphanumeric codes' },
-            { id: 'de-u1-t5', title: 'Lab Experiment 1: Realization of Basic Logic Gates.' },
-            { id: 'de-u1-t6', title: 'Lab Experiment 2: Design of Code Converters (Binary to Gray) & (Gray to Binary).' }
+            { id: 'de-u1-t4', title: 'Codes – Binary, BCD, Excess 3, Gray, Alphanumeric codes' }
           ]
         },
         {
@@ -138,11 +136,7 @@ export const SEMESTER_SYLLABUS_DATA = {
             { id: 'de-u2-t2', title: 'Carry look ahead adder, BCD Adder' },
             { id: 'de-u2-t3', title: 'Multiplexer, Demultiplexer' },
             { id: 'de-u2-t4', title: 'Magnitude Comparator (1-bit, 2-bit, 4-bit)' },
-            { id: 'de-u2-t5', title: 'Decoder, Encoder, Priority Encoder' },
-            { id: 'de-u2-t6', title: 'Lab Experiment 3: Design of Half-Adder/Subtractor, Full-Adder/Subtractor.' },
-            { id: 'de-u2-t7', title: 'Lab Experiment 4: Design of Multiplexers/De Multiplexers.' },
-            { id: 'de-u2-t8', title: 'Lab Experiment 5: Design of Decoder and Encoder/ BCD 7SSD.' },
-            { id: 'de-u2-t9', title: 'Lab Experiment 6: Design of Magnitude Comparator (2-bit).' }
+            { id: 'de-u2-t5', title: 'Decoder, Encoder, Priority Encoder' }
           ]
         },
         {
@@ -153,8 +147,7 @@ export const SEMESTER_SYLLABUS_DATA = {
             { id: 'de-u3-t1', title: 'Introduction to sequential circuits' },
             { id: 'de-u3-t2', title: 'Memory elements: Latches and Flipflops' },
             { id: 'de-u3-t3', title: 'Classification of flipflop - Conversion' },
-            { id: 'de-u3-t4', title: 'Analysis of clocked sequential circuits Circuit' },
-            { id: 'de-u3-t5', title: 'Lab Experiment 7: Design and Verification of Flip-Flops using IC.' }
+            { id: 'de-u3-t4', title: 'Analysis of clocked sequential circuits Circuit' }
           ]
         },
         {
@@ -165,11 +158,7 @@ export const SEMESTER_SYLLABUS_DATA = {
             { id: 'de-u4-t1', title: 'Registers, Shift Registers, Universal shift register' },
             { id: 'de-u4-t2', title: 'Counters: Ripple counters' },
             { id: 'de-u4-t3', title: 'Synchronous counters: Binary counters, Up-down counter, BCD counter' },
-            { id: 'de-u4-t4', title: 'Other counters: Ring counter, Johnson counter' },
-            { id: 'de-u4-t5', title: 'Lab Experiment 8: Design of Johnson and Ring Counter' },
-            { id: 'de-u4-t6', title: 'Lab Experiment 9: Design of Synchronous Counter' },
-            { id: 'de-u4-t7', title: 'Lab Experiment 10: Design of Decade Counter 74LS90' },
-            { id: 'de-u4-t8', title: 'Lab Experiment 11: Design of Universal Shift Register' }
+            { id: 'de-u4-t4', title: 'Other counters: Ring counter, Johnson counter' }
           ]
         },
         {
