@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import ProgressRing from '../components/ProgressRing';
+import ExamCountdownSection from '../components/Sem/ExamCountdownSection';
 import { TaskContext } from '../context/TaskContext';
 import {
   SEMESTER_LIST,
@@ -25,7 +26,7 @@ const SUBJECT_ACCENTS = {
 const SemWorkspace = () => {
   const { semesterId } = useParams();
   const navigate = useNavigate();
-  const { semWorkspaces, initSemSubjectWorkspace, currentUser } = useContext(TaskContext);
+  const { semWorkspaces, initSemSubjectWorkspace, currentUser, isGuestMode } = useContext(TaskContext);
 
   const initialSem = semesterId ? decodeURIComponent(semesterId) : 'SEM 3';
   const [selectedSem, setSelectedSem] = useState(initialSem);
@@ -327,6 +328,13 @@ const SemWorkspace = () => {
               </div>
             )}
           </section>
+
+          {/* SEM 3 Exam Countdown & Status Dashboard */}
+          <ExamCountdownSection
+            semesterId={selectedSem}
+            currentUser={currentUser}
+            isGuestMode={isGuestMode}
+          />
         </div>
       </main>
     </div>
